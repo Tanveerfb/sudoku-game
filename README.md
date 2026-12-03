@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sudoku
 
-## Getting Started
+A classic Sudoku game for the browser. Play it at
+**https://sudoku-game-ruddy-ten.vercel.app**.
 
-First, run the development server:
+- Easy, medium and hard puzzles, each with exactly one solution
+- Notes (pencil marks), hints (5 / 3 / 1 by difficulty) and three undos per game
+- Wrong entries are counted as mistakes, with the reason — never game over
+- Light and dark themes; full keyboard play (arrows, 1–9, Delete, N for notes, Ctrl+Z)
+- Plays offline once loaded, and picks up an unfinished game after a reload
+- A leaderboard of your best times on this device (an online one is planned)
+
+Built by [Tinker Together](https://tinkertogether.studio). It will join Tinker Arcade, a
+home for the studio's games.
+
+## Running it
+
+Needs Node 26 (`.nvmrc`) and npm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run dev        # http://localhost:3000
+npm test           # Vitest: puzzle logic and schemas
+npm run typecheck
+npm run lint
+npm run build      # static export to out/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The service worker registers in production builds only.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it is put together
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Next.js 16** (App Router) as a static export, **React 19**, **TypeScript** strict,
+  **Tailwind v4**, components on **shadcn / Base UI**, state in **zustand**, data checked with
+  **zod**.
+- Everything that belongs to the game sits in `src/games/sudoku/`:
+  - `domain/` — pure logic: the board rules, a bit-mask solver, the generator (clues are
+    removed only while the solution stays unique), the game's moves, ranking
+  - `schemas/` — zod schemas for the saved game and scores
+  - `data/` — the one place that reads and writes storage
+  - `stores/` — the game, and the interface state beside it
+  - `components/` — the board, number pad, controls and dialogs
+- `src/app/` holds the two pages; `src/components/` the pieces another game could share.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Working rules for contributors and coding agents are in [`CLAUDE.md`](./CLAUDE.md), with the
+project's choices in [`conventions.md`](./conventions.md) and
+[`decisions.md`](./decisions.md).

@@ -14,8 +14,9 @@ that entry gets `**RETIRED — <what replaced it>, commit <hash>**` as its first
 
 ### 2026-12-04 (1st session) — audit and adoption of the fleet standard
 
-The adoption commit on `dev`, pushed; `dev` builds a Vercel preview and does not deploy to
-production.
+Commits `16e82ad` (adoption), `92d3c4a` (move), `0be5c9e` (domain and fixes) and the
+hygiene commit after them, all on `dev`, pushed; `dev` builds a Vercel preview and does not
+deploy to production.
 
 Started from a studio-manager brief for a "standalone tidy-up". Read the code, built it
 (Node 24.21: `tsc` clean, build passes, eslint 4 errors), timed the generator (hard: median
@@ -35,8 +36,30 @@ later; game module `src/games/sudoku/`; kebab-case rename; zod, vitest, check-fi
 Wrote `conventions.md` (2 exceptions, 17 queued gaps), `decisions.md`, `CLAUDE.md`,
 `AGENTS.md` and `GEMINI.md` pointers, `docs/STATUS.md`; copied `project-rules.md` and
 `rules/` (app, ui, node, web, options/firebase, options/ai); installed `.githooks/pre-commit`
-(`core.hooksPath`), `.gitattributes`, and the fleet skill copies and hooks. **No code
-changed.**
+(`core.hooksPath`), `.gitattributes`, and the fleet skill copies and hooks. No code changed
+in that commit.
+
+Then the tidy-up on `dev`. Installed Node 26.14 with fnm; added zod 4.6.7, vitest 5.1.2,
+eslint-plugin-check-file 3.3.2, `@types/node` 26.6. Moved the code into `src/` with `git mv`,
+kebab-case names, `@/*` → `./src/*`. Split `lib/sudoku.ts` into `domain/board.ts`,
+`solver.ts` (bit masks, fewest-candidates-first) and `generator.ts`; the first generator tried
+30 grids per hard puzzle (always 22–23 clues, median 352 ms, worst 604 ms), cut to 8 (22–24,
+median 115, worst 246). Moved the game rules out of the 465-line store into
+`domain/game.ts` and split the store into game, board-UI and activity stores; zod schemas and
+a data adapter for device storage. Fixed, without visual change: won game returning as a save
+and scoring twice; blank board after closing the continue dialog (closing now continues);
+hint lost on undo (hints are now written into the undo snapshots); timer saved only on moves;
+moves while paused; the same wrong number counted twice; the win dialog's close button; the
+select's lowercase label; the 4 lint errors; the service worker (network-first pages, cache
+`sudoku-v2`). Then: removed the 27 `.playwright-mcp/` logs, `.gitignore` additions, security
+headers in `vercel.json`, `gates.yml`, a real README.
+
+**A visual fix without a mockup (§OWNER's exception):** the font. `--font-sans` pointed at
+itself, so every page showed Times New Roman; it now maps to Geist, which `layout.tsx` already
+loaded — the design the code intended. Also the difficulty select's closed label ("Easy").
+
+Hard's target stays 22 clues, as the June code had it; hard now lands on 22–24 instead of
+22–28.
 
 **The mistake worth keeping.** The brief described a Firebase leaderboard. The code had
 none. A dependency in `package.json` is not evidence a feature exists — check the imports.

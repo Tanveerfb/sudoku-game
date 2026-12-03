@@ -7,22 +7,21 @@ checkpoint. History lives in [`docs/log.md`](./log.md).
 
 ## Start here
 
-**State:** adopted onto the fleet standard (v4.1.0) on `dev`, 2026-12-04: rules, conventions,
-decisions, this file. **No code changed yet.** Production (`master` @ `137ac27`) is the June
-build with the bugs listed below.
-**Next:** Open item 1 — move the code into `src/` (game module `src/games/sudoku/`), kebab-case
-the files, pin Node 26, then the domain tests.
-**Blocked on:** nothing for items 1–5. Item 6 (Firebase project) runs now on the owner's yes
-already given; items 8–9 need mockups he approves.
-**Don't trust:** the generator timings below come from 30 runs per difficulty in Node, not a
-phone.
+**State:** on the fleet standard (v4.1.0) since 2026-12-04. `dev` holds the tidy-up: code in
+`src/games/sudoku/`, Node 26, zod, 48 Vitest tests, the non-visual bugs fixed. Not released:
+production (`master` @ `137ac27`) is still the June build.
+**Next:** Open item 1 — the owner reviews `dev`'s Vercel preview on his phone.
+**Blocked on:** the owner for items 1, 3 and 4 (review, Firebase go-ahead details, motif).
+**Don't trust:** generator timings are from Node on the PC, not a phone. Nothing was checked
+in real phone engines (Android emulator, WebKit).
 **Live:** the owner reviews on his phone; mockups go up as Artifacts. A studio-manager session
 checks each piece before he does.
 
-> **Things that will save a session:** in Git Bash on this PC, `cd` into the repo can fail
-> with an fnm "environment variables" error — use `git -C <path>`, or PowerShell with
-> `fnm env --shell powershell | Out-String | Invoke-Expression` first. The live site's service
-> worker serves the old build first: hard-reload or clear site data before judging a deploy.
+> **Things that will save a session:** in Git Bash on this PC, `cd` into the repo fails with
+> an fnm error — use absolute paths, or PowerShell after `fnm env --shell powershell |
+> Out-String | Invoke-Expression`. Vitest prints nothing through the PowerShell tool; run it
+> from Git Bash with Node 26 first on `PATH`. The live site's old service worker serves the
+> June build first: hard-reload or clear site data before judging a deploy.
 
 ---
 
@@ -37,79 +36,69 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 
 ## Current state
 
-- Code at the root: `app/` (`page.tsx` the game, `leaderboard/page.tsx`), `components/` (7 game
-  components + `ui/` shadcn kit), `lib/sudoku.ts` (generator, solver, mistake reasons),
-  `lib/storage.ts` (`localStorage`), `store/sudokuStore.ts` (zustand), `public/sw.js`,
-  `public/manifest.json`.
-- Leaderboard: `localStorage`, top 5 per difficulty, this device only. `firebase` installed,
-  unused.
-- Fleet documents: `project-rules.md`, `rules/` (app, ui, node, web, options/firebase,
-  options/ai), `conventions.md`, `decisions.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`.
+- **Code** (`dev`): pages in `src/app/` (`page.tsx`, `leaderboard/page.tsx`); the game in
+  `src/games/sudoku/` — `domain/` (board, solver, generator, game, leaderboard; all tested),
+  `schemas/`, `data/` (device storage adapter), `stores/` (game, board UI, activity),
+  `components/`. Shared: `src/components/` (ui kit, theme), `src/hooks/use-mounted.ts`,
+  `src/lib/` (`cn`, `format-clock`).
+- **Leaderboard:** device storage, best 5 per difficulty. `firebase` installed, not used yet.
+- **Generator:** hard puzzles have 22–24 clues; over 100 runs in Node 26, median 115 ms,
+  worst 246 ms.
+- **Gates:** `npm test`, `typecheck`, `lint`, `build` all pass on Node 26.14;
+  `.github/workflows/gates.yml` runs them on push (first run is this push).
+- **Fleet:** `project-rules.md`, `rules/`, `conventions.md` (2 exceptions), `decisions.md`,
+  `components.md`, `data-model.md`, credential hook in `.githooks/`, skill copies in `.claude/`.
 
 ---
 
 ## Open items
 
-1. **Move to `src/` and the game module** — `git mv` into `src/app`, `src/components`,
-   `src/games/sudoku/{domain,data,schemas,stores,components}`, kebab-case names, `@/*` →
-   `./src/*`, `check-file` lint rule. No behaviour change.
-2. **Node 26, zod, vitest, `@types/node`** — `engines`, `.nvmrc`, `test` and `typecheck`
-   scripts; tests for the generator (unique solution, clue counts), `isValidMove`,
-   `explainMistake`, and the schemas.
-3. **Bugs, no visual change** (each restores intended behaviour):
-   - A won game comes back as "Continue your game?" after reload, and finishing it again adds
-     a second leaderboard entry — the winning move doesn't clear the save.
-   - Closing the continue dialog (X / Esc) leaves a blank board with no game.
-   - Undo after a hint erases the hinted number; the hint stays spent.
-   - Service worker is cache-first for `/` under a fixed cache name: returning players never
-     get a new build.
-   - Hard puzzles: up to ~1.5 s freeze (median 67 ms) and some come out with 28 clues, same as
-     medium.
-   - The font is Times New Roman: `--font-sans` points at itself.
-   - Timer saved only on moves; reload rewinds it. Number pad works while paused.
-   - The 4 lint errors.
-4. **Data and store** — adapter in `src/games/sudoku/data/`, zod at every read, store split
-   into game data and UI state.
-5. **Repo hygiene** — remove the 27 committed `.playwright-mcp/` logs and ignore the folder;
-   `.gitignore` gets `.secrets/` and `!.env.example`; security headers in `vercel.json`;
-   `gates.yml`; real README.
-6. **Firebase project `sudoku-game`** — create it (owner's yes, 2026-12-04), Firestore in
-   `australia-southeast1`, anonymous auth on, web app config into `.env.local` and Vercel,
-   `firestore.rules` (deploy on his go), `environment.md`, `data-model.md`.
-7. **Online leaderboard** — nickname at win, post or skip, leaderboard page reading Firestore
-   with loading, error and empty states. Needs the mockup in item 8.
-8. **Motif and mockups** — run `design-motif`; then mockups (desktop + 390px, as Artifacts) for
-   the phone layout (35 px number keys, 7 px notes, keyboard hint shown on phones, spare
-   space), the nickname prompt, the online leaderboard and the studio credit.
-9. **Accessibility** — board cells as focusable, labelled controls.
+1. **Owner review of `dev`** — the preview link is in the latest commit's Vercel status. Then
+   `git CPR` releases it to `master`.
+2. **Branch protection** — owner said "not now"; raise again at that first release.
+3. **Firebase project `sudoku-game`** — create (owner's yes, 2026-12-04), Firestore in
+   `australia-southeast1`, anonymous auth on, web config into `.env.local` and Vercel,
+   `src/lib/env.ts`, `.env.example`, `environment.md`, `firestore.rules` (validated, deployed
+   on his go, read back).
+4. **Motif** — run `design-motif` before any visual change.
+5. **Mockups** (desktop + 390px, as Artifacts), after the motif: the phone layout (35 px
+   number keys, 7 px notes, the keyboard hint shown on phones, spare space under the pad), the
+   nickname prompt at a win, the online leaderboard, the studio credit, accessible board cells.
+6. **Online leaderboard** — build from the approved mockups; `error.tsx` with it.
+7. **AI features** — the owner wants some later; `ai-setup` then. Not this round.
 
 ---
 
 ## Verified this checkpoint, by measurement
 
-- No credential in the tree or git history — `grep` for key, token, secret, password,
-  `AIza`, private-key patterns, 2026-12-04.
-- `npx tsc --noEmit` clean; `npm run build` passes (3 static routes); `npx eslint .` 4 errors
-  — run 2026-12-04 on Node 24.21.
-- Each bug in item 3 except the timer and pad ones was reproduced on the live site in the
-  built-in browser, 2026-12-04; those two are read from the code.
-- Hard generation: 30 runs in Node 24, median 67 ms, max 1,566 ms, clues 22–28.
-- 390 px: no sideways scroll; cells 39 px, number keys 35 px; page scrolls ~57 px.
+- `npm test` 48 passed; `tsc --noEmit` clean; `eslint .` clean; `npm run build` 3 static
+  routes — Node 26.14, 2026-12-04.
+- In the built-in browser on `npm run dev`, 2026-12-04: the font is Geist; the select reads
+  "Easy"; a wrong number counts a mistake with its reason; a hint survives undo (the undo takes
+  back the wrong number and its mistake, the hinted cell stays, hints 4 left); a win clears
+  the save and adds one leaderboard row; the reload after it starts a fresh game with no
+  dialog; with a save, Escape on "Continue your game?" continues it (timer resumed at 0:08);
+  the leaderboard page lists the row.
+- Hard generation: 100 runs, 22–24 clues, median 115 ms, worst 246 ms (Node 26).
+- No credential in the tree or history; the pre-commit hook passed on every commit.
 
 ---
 
 ## Assumed, not verified
 
-- That Vercel deploys `master` to production automatically: inferred from the live site
-  matching `master`; the Vercel project was not opened (its MCP needs signing in).
+- The new service worker's update path on a returning browser (network-first pages): reasoned
+  from the code; not run against a production build with an old worker installed.
+- That Vercel deploys `master` to production automatically: inferred from the live site and
+  the `tinker-together/sudoku-game` Vercel status on commits; the Vercel project itself was not
+  opened.
 
 ---
 
 ## Confidence and gaps
 
-Code reading and live checks are solid for the list above. Not checked: real phone engines
-(Android Chrome emulator, WebKit), dark-mode contrast, the leaderboard page beyond its empty
-state.
+The domain is well covered by tests; the store and pages were checked by hand in one desktop
+browser. Not checked: real phone engines, dark mode after the changes, the service worker in a
+production build, the CI run (first one runs on this push).
 
 ---
 

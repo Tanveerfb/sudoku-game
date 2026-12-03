@@ -33,14 +33,15 @@ rewrite:
 
 ```
 src/games/sudoku/
-  domain/    pure logic: generator, solver, rules checks, mistake reasons
-  data/      the game's data adapter (types + local-storage and Firestore implementations)
-  schemas/   zod schemas for the saved game and the score
-  stores/    the game's zustand stores
+  domain/      pure logic: board rules, solver, generator, game moves, ranking
+  data/        the game's data adapter (types, device storage; Firestore when built)
+  schemas/     zod schemas for the difficulty, the saved game and scores
+  stores/      the game's zustand stores (game data apart from interface state)
   components/  the game's own components
 src/app/                 the pages
-src/components/          pieces another game would share (header, theme toggle, ui kit)
-src/lib/                 env, Firebase client, cn
+src/components/          pieces another game would share (theme toggle, ui kit)
+src/hooks/               shared hooks
+src/lib/                 cn, format-clock; env and the Firebase client when they land
 ```
 
 Within the module the §STRUCTURE roles keep their names (`domain/`, `data/`, `schemas/`), and
@@ -85,24 +86,18 @@ and read back (§FIREBASE). The leaderboard is not content for crawlers, which i
 
 | Rule | Gap | Tracked as |
 | --- | --- | --- |
-| §STRUCTURE | Code sits at the root (`app/`, `components/`, `lib/`, `store/`), `@/*` → `./*` | This round: move to `src/` per the exception above |
-| §NAMING (node) | 9 component files are PascalCase (`SudokuBoard.tsx`…); `components/ui/` is kebab-case | This round: `git mv` to kebab-case in the move, `check-file` lint rule (owner's yes, 2026-12-04) |
-| §RUNTIME (node) | No Node pin; `@types/node` ^20 | This round: Node 26 in `engines` and `.nvmrc` (owner, 2026-12-04) |
-| §RUNTIME (node, web) | No `src/lib/env.ts`; no `.env.example` (and no `!.env.example` in `.gitignore`) | This round, with the Firebase config |
-| §RUNTIME (web) | No security headers. `output: 'export'` ignores `next.config` `headers()` | This round: set them in `vercel.json` |
-| §STATE (node) | No zod. Saved games and the leaderboard are `JSON.parse(...) as T`; `app/page.tsx` parses `sudoku-save` by hand | This round: schemas in `src/games/sudoku/schemas/` |
-| §STATE (web), §MODULES | One store (`store/sudokuStore.ts`, 465 lines) holds UI state (selection, note mode, pause, toast log) and game data; it calls storage and toasts directly | This round: split on touch |
-| §DATA | `lib/storage.ts` is half an adapter; `app/page.tsx` reads `localStorage` itself | This round: `src/games/sudoku/data/` |
-| §TESTING (node) | No tests | This round: Vitest for `domain/` and `schemas/` |
-| §BUILD (app) | `eslint`: 4 errors (`useHint` named like a hook; setState in effects in `app/page.tsx` and `ThemeToggle.tsx`) | This round |
-| §BUILD (node) | No `.github/workflows/gates.yml` | This round (owner's yes, 2026-12-04) |
-| §SECURITY | No credential pre-commit hook; `.gitignore` lacks `.secrets/` | This round, at adoption |
+| §RUNTIME (node, web) | No `src/lib/env.ts`, no `.env.example`: there are no variables yet | With the Firebase config (STATUS open items) |
 | §SECURITY | `master` is not protected | Owner: "not now" (2026-12-04). Raised again at the first release |
 | §DESIGN, §STYLING, §SHADCN | No motif, no `design-system.md`; stock shadcn components; raw Tailwind palette classes (`gray-*`, `blue-*`) and inline `style` objects in components | Motif round with `design-motif`, mockups first (§OWNER) |
-| §COMPONENTS | No `components.md` | Written with the move, when the paths settle |
-| §QOL, §SHADCN | Board cells are clickable `div`s: no keyboard focus, no accessible names | This round, with the phone-layout mockup |
-| §FORMS (web) | No `error.tsx` | This round |
-| §DOCS | No `data-model.md`, `environment.md` | Written when the score entity and the Firebase variables land |
+| §QOL, §SHADCN | Board cells are clickable `div`s: no keyboard focus, no accessible names | With the phone-layout mockup |
+| §FORMS (web) | No `error.tsx` | With the online leaderboard, the first code that can fail at a network call |
+| §DOCS | No `environment.md` | When the Firebase variables land |
+
+Closed at adoption, 2026-12-04, and kept here only so nobody hunts for them: the move to
+`src/` and kebab-case names; the Node 26 pin; zod schemas at every storage read; the data
+adapter; the store split; Vitest; the lint errors; `gates.yml`; the credential hook and
+`.secrets/` in `.gitignore`; security headers (in `vercel.json`, since a static export ignores
+`next.config` headers); `components.md`; `data-model.md`.
 
 Bugs found in the same pass are in `docs/STATUS.md`, not here: they are not divergences.
 
@@ -131,8 +126,8 @@ Bugs found in the same pass are in `docs/STATUS.md`, not here: they are not dive
 | `conventions.md` | this file |
 | `decisions.md` | [`decisions.md`](./decisions.md) |
 | `design-system.md` | not yet — the motif round writes it |
-| `components.md` | not yet — written with the move to `src/` |
-| `data-model.md` | not yet — written with the schemas (saved game, score) |
+| `components.md` | [`components.md`](./components.md) |
+| `data-model.md` | [`data-model.md`](./data-model.md) |
 | `environment.md` | not yet — written when the Firebase variables land |
 | `docs/STATUS.md` | [`docs/STATUS.md`](./docs/STATUS.md) — the snapshot only |
 | `docs/log.md` | [`docs/log.md`](./docs/log.md) — the session log |

@@ -26,8 +26,8 @@ code** — this version (16.2) differs from training data.
   (`E:\Projects\project-plans\plans\tinker-arcade\README.md`), not this round.
 - **Repo**: `Tanveerfb/sudoku-game` (public), branches `master` and `dev`
 - **Deploys**: **multi-branch** — work on `dev` (Vercel builds a preview of each push);
-  `master` auto-deploys to production, https://sudoku-game-ruddy-ten.vercel.app (Vercel,
-  tanveerfb's account). `master` changes only on `git CPR`. Not protected (owner: "not now",
+  `master` auto-deploys to production, https://sudoku-game-ruddy-ten.vercel.app (Vercel team
+  `tinker-together`, project `sudoku-game`; seen in the commit status, 2026-12-04). `master` changes only on `git CPR`. Not protected (owner: "not now",
   2026-12-04).
 - **Rules**: app, ui, node, web · Options: credit, firebase, ai, no-trello, no-sqlite
 - **Area files**: none · **Map**: not yet
@@ -70,17 +70,23 @@ touch.
 
 ## Commands
 
-npm (§NPM — an existing project keeps its manager). Node is pinned in `.nvmrc`; fnm switches
-on `cd` once the shell runs `fnm env --use-on-cd`.
+npm (§NPM — an existing project keeps its manager). Node 26 is pinned in `.nvmrc` and
+`engines`; fnm switches on `cd` once the shell runs `fnm env --use-on-cd`.
 
 ```bash
 npm run dev            # http://localhost:3000; the service worker is unregistered in dev
+npm test               # vitest run — src/**/*.test.ts
+npm run typecheck      # tsc --noEmit
+npm run lint           # eslint, with the kebab-case file rule
 npm run build          # static export to out/ — verify after changes
-npm run lint           # eslint
-npx tsc --noEmit       # typecheck
 ```
 
-There is **no `test` or `typecheck` script yet**; this round adds them with Vitest.
+CI runs the same four on every push (`.github/workflows/gates.yml`).
+
+**Shells on this PC:** in Git Bash, `cd` into the repo fails with an fnm error; use absolute
+paths or PowerShell after `fnm env --shell powershell | Out-String | Invoke-Expression`.
+Vitest's output does not come back through the PowerShell tool: run it from Git Bash with
+Node 26 first on `PATH` (`node node_modules/vitest/vitest.mjs run --root <repo>`).
 
 **Lint does not prove the build: before a checkpoint, run `npm run build`.**
 
@@ -92,12 +98,14 @@ Verified against `package.json` and `node_modules`, **2026-12-04**.
 | --- | --- |
 | Next.js | 16.2.9, App Router, `output: 'export'` (static) |
 | React / TypeScript | 19.2.4 / 5, strict |
-| Node | not pinned yet (built on 24.21); pinning to 26 this round |
-| Styling | Tailwind v4 (CSS-first), shadcn on Base UI, `next-themes` |
-| State | zustand 5, one store (`store/sudokuStore.ts`) |
-| Data | `localStorage` (saved game, leaderboard). `firebase` 12 installed, not yet used |
+| Node | 26 (`.nvmrc`, `engines`); built and tested on 26.14 |
+| Styling | Tailwind v4 (CSS-first), shadcn on Base UI, `next-themes`, Geist |
+| State | zustand 5: `sudoku-store` (the game), `board-ui-store`, `activity-store` |
+| Validation | zod 4 (`src/games/sudoku/schemas/`) |
+| Tests | Vitest 5 (`src/**/*.test.ts`) |
+| Data | device storage through `src/games/sudoku/data/`. `firebase` 12 installed, not yet used |
 | Offline | `public/sw.js`, registered in production only |
-| Hosting | Vercel |
+| Hosting | Vercel; headers in `vercel.json` (static export ignores `next.config` headers) |
 
 ## Architecture — the patterns that are load-bearing here
 
@@ -105,13 +113,22 @@ Verified against `package.json` and `node_modules`, **2026-12-04**.
   removes clues only while `countSolutions` stays 1, and an entry is a mistake when it differs
   from `solution`, not only when it breaks a rule. Weaken the uniqueness check and correct
   entries start counting as mistakes.
+- **Game rules live in `domain/game.ts`, as pure transitions** (`placeNumber`, `takeHint`,
+  `undoMove`…). The store only applies them, saves through the adapter and announces the
+  result. A rule written in the store or a component escapes the tests.
+- **A hint is permanent**: `takeHint` writes it into every undo snapshot too. Undo without
+  that loses the hinted number while the hint stays spent (the June build's bug).
+- **The save is cleared on a win.** Leave a solved board saved and it comes back as
+  "Continue your game?" and can be scored again.
 
 ## Things to avoid
 
-- **`--font-sans: var(--font-sans)`** in `app/globals.css` points at itself, so the page falls
-  back to Times New Roman (seen live 2026-12-04). Map it to `--font-geist-sans`.
-- **`public/sw.js` is cache-first for `/` under a fixed cache name**: a returning player never
-  sees a new deploy. Change the strategy or the cache name with every release.
+- **Naming a non-hook function `use…`** (the old `useHint`): the React lint rule then treats
+  it as a hook and fails where it is called from a click handler.
+- **`setState` in an effect to read the browser after hydration** — lint rejects it. Use
+  `useMounted()` (`src/hooks/use-mounted.ts`) and derive the value.
+- **A cache-first service worker for pages.** `public/sw.js` is network-first for pages and
+  cache-first only for `/_next/static/`; bump `CACHE` if the cached set changes shape.
 
 ## Known non-blocking issues
 
