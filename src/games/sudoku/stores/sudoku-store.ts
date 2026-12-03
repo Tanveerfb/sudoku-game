@@ -5,13 +5,13 @@ import {
   isBoardComplete,
   explainMistake,
   type Difficulty,
-} from '@/lib/sudoku';
+} from '@/games/sudoku/domain/sudoku';
 import {
   saveGame,
   loadGame,
   clearSavedGame,
   addLeaderboardEntry,
-} from '@/lib/storage';
+} from '@/games/sudoku/data/local-storage';
 
 export interface ToastLogEntry {
   id: number;

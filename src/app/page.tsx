@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSudokuStore } from '@/store/sudokuStore';
-import { SudokuBoard } from '@/components/SudokuBoard';
-import { NumberPad } from '@/components/NumberPad';
-import { GameControls } from '@/components/GameControls';
+import { useSudokuStore } from '@/games/sudoku/stores/sudoku-store';
+import { SudokuBoard } from '@/games/sudoku/components/sudoku-board';
+import { NumberPad } from '@/games/sudoku/components/number-pad';
+import { GameControls } from '@/games/sudoku/components/game-controls';
 import {
   Dialog,
   DialogContent,

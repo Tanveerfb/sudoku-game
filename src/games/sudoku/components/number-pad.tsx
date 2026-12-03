@@ -1,8 +1,8 @@
 'use client';
 
-import { useSudokuStore } from '@/store/sudokuStore';
+import { useSudokuStore } from '@/games/sudoku/stores/sudoku-store';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/cn';
 
 export function NumberPad() {
   const { solution, board, puzzle, selectedCell, noteMode, setNumber, clearCell, toggleNoteMode, undo, undosRemaining, history, gameStatus } =

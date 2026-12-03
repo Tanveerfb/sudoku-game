@@ -1,8 +1,8 @@
 'use client';
 
-import { useSudokuStore } from '@/store/sudokuStore';
+import { useSudokuStore } from '@/games/sudoku/stores/sudoku-store';
 import { Button } from '@/components/ui/button';
-import { RulesModal } from '@/components/RulesModal';
+import { RulesModal } from '@/games/sudoku/components/rules-modal';
 import {
   Select,
   SelectContent,
@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { Difficulty } from '@/lib/sudoku';
+import type { Difficulty } from '@/games/sudoku/domain/sudoku';
 import { Lightbulb } from 'lucide-react';
 
 function formatTime(seconds: number): string {

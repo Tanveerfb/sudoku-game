@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useSudokuStore } from '@/store/sudokuStore';
+import { useSudokuStore } from '@/games/sudoku/stores/sudoku-store';
 import {
   Dialog,
   DialogContent,

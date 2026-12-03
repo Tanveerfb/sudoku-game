@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { getLeaderboard, type LeaderboardEntry } from '@/lib/storage';
+import { getLeaderboard, type LeaderboardEntry } from '@/games/sudoku/data/local-storage';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

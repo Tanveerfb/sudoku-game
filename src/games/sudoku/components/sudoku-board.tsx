@@ -1,8 +1,8 @@
 'use client';
 
-import { useSudokuStore } from '@/store/sudokuStore';
-import { SudokuCell } from './SudokuCell';
-import { cn } from '@/lib/utils';
+import { useSudokuStore } from '@/games/sudoku/stores/sudoku-store';
+import { SudokuCell } from '@/games/sudoku/components/sudoku-cell';
+import { cn } from '@/lib/cn';
 
 export function SudokuBoard() {
   const { board, puzzle, solution, notes, selectedCell, gameStatus, selectCell } =
