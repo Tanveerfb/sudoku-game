@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sudoku-dev",
+      "runtimeExecutable": "C:\\Users\\Tanve\\AppData\\Roaming\\fnm\\node-versions\\v26.14.0\\installation\\npm.cmd",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3000
+    }
+  ]
+}

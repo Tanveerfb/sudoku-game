@@ -1,465 +1,169 @@
 import { create } from 'zustand';
-import { toast } from 'sonner';
 import {
-  generatePuzzle,
-  isBoardComplete,
-  explainMistake,
-  type Difficulty,
-} from '@/games/sudoku/domain/sudoku';
-import {
-  saveGame,
-  loadGame,
-  clearSavedGame,
-  addLeaderboardEntry,
-} from '@/games/sudoku/data/local-storage';
+  clearCell,
+  newGame,
+  placeNumber,
+  resumeGame,
+  takeHint,
+  tick,
+  toggleNote,
+  toSavedGame,
+  undoMove,
+  type Game,
+  type GameEvent,
+} from '@/games/sudoku/domain/game';
+import { isBoardComplete } from '@/games/sudoku/domain/board';
+import type { Difficulty } from '@/games/sudoku/schemas/difficulty';
+import type { SavedGame } from '@/games/sudoku/schemas/saved-game';
+import { sudokuData } from '@/games/sudoku/data';
+import { useActivityStore } from '@/games/sudoku/stores/activity-store';
+import { useBoardUiStore } from '@/games/sudoku/stores/board-ui-store';
+import { formatClock } from '@/lib/format-clock';
 
-export interface ToastLogEntry {
-  id: number;
-  type: 'error' | 'success' | 'info';
-  message: string;
-  description?: string;
-  atSeconds: number;
+/** The clock is written to the device this often while playing, in seconds. */
+const SAVE_EVERY = 5;
+
+interface SudokuState {
+  /** Null until a game is started or continued. */
+  game: Game | null;
+  isPaused: boolean;
+
+  /** The device's unfinished game, or null. A finished one left by an old build is cleared. */
+  findSavedGame: () => SavedGame | null;
+  start: (difficulty: Difficulty) => void;
+  continueSaved: () => void;
+  /** Writes `num` into the selected cell, or toggles it as a note in note mode. */
+  enter: (num: number) => void;
+  erase: () => void;
+  hint: () => void;
+  undo: () => void;
+  tick: () => void;
+  pause: () => void;
+  resume: () => void;
 }
 
-interface HistoryEntry {
-  board: number[][];
-  notes: boolean[][][];
-  mistakes: number;
-  selectedCell: [number, number] | null;
+/** Keeps the device's copy in step: the game in progress, or the score once it is won. */
+function persist(game: Game): void {
+  if (game.status === 'playing') {
+    sudokuData.saveGame(toSavedGame(game));
+    return;
+  }
+  sudokuData.clearSavedGame();
 }
 
-const MAX_UNDO = 3;
-
-let toastIdCounter = 0;
-
-function formatClock(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-}
-
-// Snapshot the reversible parts of the current state for the undo stack
-function snapshot(s: SudokuState): HistoryEntry {
-  return {
-    board: s.board.map((r) => [...r]),
-    notes: s.notes.map((r) => r.map((c) => [...c])),
-    mistakes: s.mistakes,
-    selectedCell: s.selectedCell ? [...s.selectedCell] : null,
-  };
-}
-
-function emptyNotes(): boolean[][][] {
-  return Array.from({ length: 9 }, () =>
-    Array.from({ length: 9 }, () => Array(10).fill(false))
+/** Tells the player, and records a win on the device's leaderboard. */
+function announce(game: Game, event: GameEvent | null): void {
+  if (!event) return;
+  const notify = useActivityStore.getState().notify;
+  if (event.type === 'mistake') {
+    notify(
+      'error',
+      event.reason,
+      game.timer,
+      `${event.mistakes} mistake${event.mistakes !== 1 ? 's' : ''} so far.`
+    );
+    return;
+  }
+  sudokuData.addLocalScore({
+    difficulty: game.difficulty,
+    time: event.time,
+    mistakes: event.mistakes,
+    hintsUsed: event.hintsUsed,
+    date: new Date().toISOString(),
+  });
+  notify(
+    'success',
+    'Puzzle solved!',
+    game.timer,
+    `${formatClock(event.time)} · ${event.mistakes} mistake${event.mistakes !== 1 ? 's' : ''}`
   );
 }
 
-function emptyBoard(): number[][] {
-  return Array.from({ length: 9 }, () => Array(9).fill(0));
-}
+/** The game being played. Interface state (selection, note mode, the log) lives in its own stores. */
+export const useSudokuStore = create<SudokuState>((set, get) => {
+  /** Applies a move if the game is on and not paused, then saves and announces it. */
+  const play = (move: (game: Game) => { game: Game; event: GameEvent | null }) => {
+    const { game, isPaused } = get();
+    if (!game || game.status !== 'playing' || isPaused) return;
+    const result = move(game);
+    if (result.game === game) return;
+    set({ game: result.game });
+    persist(result.game);
+    announce(result.game, result.event);
+  };
 
-const HINTS_BY_DIFFICULTY: Record<Difficulty, number> = {
-  easy: 5,
-  medium: 3,
-  hard: 1,
-};
+  return {
+    game: null,
+    isPaused: false,
 
-export interface SudokuState {
-  puzzle: number[][];
-  solution: number[][];
-  board: number[][];
-  notes: boolean[][][];
-  selectedCell: [number, number] | null;
-  difficulty: Difficulty;
-  gameStatus: 'idle' | 'playing' | 'won';
-  mistakes: number;
-  timer: number;
-  noteMode: boolean;
-  hintsRemaining: number;
-  isPaused: boolean;
-  hasSavedGame: boolean;
-  toastLog: ToastLogEntry[];
-  history: HistoryEntry[];
-  undosRemaining: number;
-
-  // Actions
-  notify: (type: ToastLogEntry['type'], message: string, description?: string) => void;
-  undo: () => void;
-  startGame: (difficulty: Difficulty) => void;
-  selectCell: (row: number, col: number) => void;
-  setNumber: (num: number) => void;
-  toggleNote: (num: number) => void;
-  clearCell: () => void;
-  tick: () => void;
-  toggleNoteMode: () => void;
-  useHint: () => void;
-  pauseGame: () => void;
-  resumeGame: () => void;
-  saveCurrentGame: () => void;
-  loadSavedGame: () => void;
-  discardSavedGame: () => void;
-}
-
-export const useSudokuStore = create<SudokuState>((set, get) => ({
-  puzzle: emptyBoard(),
-  solution: emptyBoard(),
-  board: emptyBoard(),
-  notes: emptyNotes(),
-  selectedCell: null,
-  difficulty: 'easy',
-  gameStatus: 'idle',
-  mistakes: 0,
-  timer: 0,
-  noteMode: false,
-  hintsRemaining: 5,
-  isPaused: false,
-  // Always false on init to keep SSR and client markup identical.
-  // The page detects a saved game in a mount effect (client-only).
-  hasSavedGame: false,
-  toastLog: [],
-  history: [],
-  undosRemaining: MAX_UNDO,
-
-  // Show a toast and record it in the per-game activity log
-  notify: (type, message, description) => {
-    const fn =
-      type === 'error' ? toast.error : type === 'success' ? toast.success : toast.info;
-    fn(message, description ? { description } : undefined);
-    set((s) => ({
-      toastLog: [
-        ...s.toastLog,
-        { id: ++toastIdCounter, type, message, description, atSeconds: s.timer },
-      ],
-    }));
-  },
-
-  // Revert the last move. Restores the board, notes, and mistake count from
-  // before the move — so an undo on a wrong entry also erases that mistake.
-  undo: () => {
-    const { history, undosRemaining, gameStatus } = get();
-    if (gameStatus !== 'playing' || undosRemaining <= 0 || history.length === 0) return;
-
-    const prev = history[history.length - 1];
-    set({
-      board: prev.board,
-      notes: prev.notes,
-      mistakes: prev.mistakes,
-      selectedCell: prev.selectedCell,
-      history: history.slice(0, -1),
-      undosRemaining: undosRemaining - 1,
-    });
-
-    const s = get();
-    saveGame({
-      puzzle: s.puzzle,
-      solution: s.solution,
-      board: s.board,
-      notes: s.notes,
-      difficulty: s.difficulty,
-      mistakes: s.mistakes,
-      timer: s.timer,
-      hintsRemaining: s.hintsRemaining,
-    });
-  },
-
-  startGame: (difficulty: Difficulty) => {
-    const { puzzle, solution } = generatePuzzle(difficulty);
-    clearSavedGame();
-    set({
-      puzzle,
-      solution,
-      board: puzzle.map((row) => [...row]),
-      notes: emptyNotes(),
-      selectedCell: null,
-      difficulty,
-      gameStatus: 'playing',
-      mistakes: 0,
-      timer: 0,
-      noteMode: false,
-      hintsRemaining: HINTS_BY_DIFFICULTY[difficulty],
-      isPaused: false,
-      hasSavedGame: false,
-      toastLog: [],
-      history: [],
-      undosRemaining: MAX_UNDO,
-    });
-  },
-
-  selectCell: (row: number, col: number) => {
-    set({ selectedCell: [row, col] });
-  },
-
-  setNumber: (num: number) => {
-    const { selectedCell, puzzle, solution, board, notes, mistakes, gameStatus, difficulty, timer } = get();
-    if (!selectedCell || gameStatus !== 'playing') return;
-    const [row, col] = selectedCell;
-
-    // Cannot overwrite original clues
-    if (puzzle[row][col] !== 0) return;
-
-    // Snapshot pre-move state for undo
-    const prev = snapshot(get());
-
-    const newBoard = board.map((r) => [...r]);
-    const newNotes = notes.map((r) => r.map((c) => [...c]));
-
-    newBoard[row][col] = num;
-    // Clear notes in this cell when entering a number
-    newNotes[row][col] = Array(10).fill(false);
-
-    let newMistakes = mistakes;
-    let newStatus: SudokuState['gameStatus'] = 'playing';
-
-    if (num !== solution[row][col]) {
-      newMistakes += 1;
-      // Explain the mistake against the board *before* this number was placed
-      const reason = explainMistake(board, row, col, num);
-      get().notify(
-        'error',
-        reason,
-        `${newMistakes} mistake${newMistakes !== 1 ? 's' : ''} so far.`
-      );
-    } else {
-      // Check win condition
-      if (isBoardComplete(newBoard, solution)) {
-        newStatus = 'won';
-        addLeaderboardEntry({
-          difficulty,
-          time: timer,
-          mistakes: newMistakes,
-          date: new Date().toISOString(),
-        });
+    findSavedGame: () => {
+      const saved = sudokuData.loadSavedGame();
+      if (saved && isBoardComplete(saved.board, saved.solution)) {
+        sudokuData.clearSavedGame();
+        return null;
       }
-    }
+      return saved;
+    },
 
-    set({
-      board: newBoard,
-      notes: newNotes,
-      mistakes: newMistakes,
-      gameStatus: newStatus,
-      history: [...get().history, prev].slice(-MAX_UNDO),
-    });
+    start: (difficulty) => {
+      sudokuData.clearSavedGame();
+      useActivityStore.getState().clear();
+      useBoardUiStore.getState().reset();
+      set({ game: newGame(difficulty), isPaused: false });
+    },
 
-    // Celebrate a win in the activity log with the final stats
-    if (newStatus === 'won') {
-      get().notify(
-        'success',
-        'Puzzle solved!',
-        `${formatClock(timer)} · ${newMistakes} mistake${newMistakes !== 1 ? 's' : ''}`
-      );
-    }
-
-    // Persist after state update
-    if (newStatus === 'playing') {
-      const s = get();
-      saveGame({
-        puzzle: s.puzzle,
-        solution: s.solution,
-        board: newBoard,
-        notes: newNotes,
-        difficulty: s.difficulty,
-        mistakes: newMistakes,
-        timer: s.timer,
-        hintsRemaining: s.hintsRemaining,
-      });
-    }
-  },
-
-  toggleNote: (num: number) => {
-    const { selectedCell, puzzle, board, notes, gameStatus } = get();
-    if (!selectedCell || gameStatus !== 'playing') return;
-    const [row, col] = selectedCell;
-
-    // Cannot add notes to filled cells or original clues
-    if (puzzle[row][col] !== 0 || board[row][col] !== 0) return;
-
-    const prev = snapshot(get());
-    const newNotes = notes.map((r) => r.map((c) => [...c]));
-    newNotes[row][col][num] = !newNotes[row][col][num];
-    set({
-      notes: newNotes,
-      history: [...get().history, prev].slice(-MAX_UNDO),
-    });
-
-    const s = get();
-    saveGame({
-      puzzle: s.puzzle,
-      solution: s.solution,
-      board: s.board,
-      notes: newNotes,
-      difficulty: s.difficulty,
-      mistakes: s.mistakes,
-      timer: s.timer,
-      hintsRemaining: s.hintsRemaining,
-    });
-  },
-
-  clearCell: () => {
-    const { selectedCell, puzzle, board, notes, gameStatus } = get();
-    if (!selectedCell || gameStatus !== 'playing') return;
-    const [row, col] = selectedCell;
-
-    // Cannot clear original clues
-    if (puzzle[row][col] !== 0) return;
-
-    // Nothing to undo if the cell is already empty with no notes
-    const hadContent = board[row][col] !== 0 || notes[row][col].some((n) => n);
-
-    const prev = snapshot(get());
-    const newBoard = board.map((r) => [...r]);
-    const newNotes = notes.map((r) => r.map((c) => [...c]));
-    newBoard[row][col] = 0;
-    newNotes[row][col] = Array(10).fill(false);
-    set({
-      board: newBoard,
-      notes: newNotes,
-      ...(hadContent
-        ? { history: [...get().history, prev].slice(-MAX_UNDO) }
-        : {}),
-    });
-
-    const s = get();
-    saveGame({
-      puzzle: s.puzzle,
-      solution: s.solution,
-      board: newBoard,
-      notes: newNotes,
-      difficulty: s.difficulty,
-      mistakes: s.mistakes,
-      timer: s.timer,
-      hintsRemaining: s.hintsRemaining,
-    });
-  },
-
-  tick: () => {
-    const { gameStatus, isPaused } = get();
-    if (gameStatus === 'playing' && !isPaused) {
-      set((state) => ({ timer: state.timer + 1 }));
-    }
-  },
-
-  toggleNoteMode: () => {
-    set((state) => ({ noteMode: !state.noteMode }));
-  },
-
-  useHint: () => {
-    const { board, puzzle, solution, notes, gameStatus, hintsRemaining, difficulty, timer, mistakes } = get();
-    if (gameStatus !== 'playing' || hintsRemaining <= 0) return;
-
-    // Find all cells where board[r][c] === 0 and puzzle[r][c] === 0
-    const emptyCells: [number, number][] = [];
-    for (let r = 0; r < 9; r++) {
-      for (let c = 0; c < 9; c++) {
-        if (board[r][c] === 0 && puzzle[r][c] === 0) {
-          emptyCells.push([r, c]);
-        }
+    continueSaved: () => {
+      const saved = get().findSavedGame();
+      if (!saved) {
+        get().start('easy');
+        return;
       }
-    }
+      useActivityStore.getState().clear();
+      useBoardUiStore.getState().reset();
+      set({ game: resumeGame(saved), isPaused: false });
+    },
 
-    if (emptyCells.length === 0) return;
-
-    // Pick a random empty cell
-    const [row, col] = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-
-    const newBoard = board.map((r) => [...r]);
-    const newNotes = notes.map((r) => r.map((c) => [...c]));
-    newBoard[row][col] = solution[row][col];
-    newNotes[row][col] = Array(10).fill(false);
-
-    const newHintsRemaining = hintsRemaining - 1;
-
-    let newStatus: SudokuState['gameStatus'] = 'playing';
-    if (isBoardComplete(newBoard, solution)) {
-      newStatus = 'won';
-      addLeaderboardEntry({
-        difficulty,
-        time: timer,
-        mistakes,
-        date: new Date().toISOString(),
-      });
-    }
-
-    set({
-      board: newBoard,
-      notes: newNotes,
-      hintsRemaining: newHintsRemaining,
-      gameStatus: newStatus,
-    });
-
-    if (newStatus === 'playing') {
-      const s = get();
-      saveGame({
-        puzzle: s.puzzle,
-        solution: s.solution,
-        board: newBoard,
-        notes: newNotes,
-        difficulty: s.difficulty,
-        mistakes: s.mistakes,
-        timer: s.timer,
-        hintsRemaining: newHintsRemaining,
-      });
-    } else if (newStatus === 'won') {
-      get().notify(
-        'success',
-        'Puzzle solved!',
-        `${formatClock(timer)} · ${mistakes} mistake${mistakes !== 1 ? 's' : ''}`
+    enter: (num) => {
+      const { selected, noteMode } = useBoardUiStore.getState();
+      if (!selected) return;
+      play((game) =>
+        noteMode
+          ? { game: toggleNote(game, selected, num), event: null }
+          : placeNumber(game, selected, num)
       );
-    }
-  },
+    },
 
-  pauseGame: () => {
-    const { gameStatus } = get();
-    if (gameStatus === 'playing') {
+    erase: () => {
+      const { selected } = useBoardUiStore.getState();
+      if (!selected) return;
+      play((game) => ({ game: clearCell(game, selected), event: null }));
+    },
+
+    hint: () => play((game) => takeHint(game)),
+
+    undo: () =>
+      play((game) => {
+        const undone = undoMove(game);
+        if (!undone) return { game, event: null };
+        useBoardUiStore.getState().select(undone.selected);
+        return { game: undone.game, event: null };
+      }),
+
+    tick: () => {
+      const { game, isPaused } = get();
+      if (!game || isPaused || game.status !== 'playing') return;
+      const next = tick(game);
+      set({ game: next });
+      if (next.timer % SAVE_EVERY === 0) persist(next);
+    },
+
+    pause: () => {
+      const { game } = get();
+      if (!game || game.status !== 'playing') return;
       set({ isPaused: true });
-    }
-  },
+      persist(game);
+    },
 
-  resumeGame: () => {
-    set({ isPaused: false });
-  },
-
-  saveCurrentGame: () => {
-    const s = get();
-    if (s.gameStatus !== 'playing') return;
-    saveGame({
-      puzzle: s.puzzle,
-      solution: s.solution,
-      board: s.board,
-      notes: s.notes,
-      difficulty: s.difficulty,
-      mistakes: s.mistakes,
-      timer: s.timer,
-      hintsRemaining: s.hintsRemaining,
-    });
-    set({ hasSavedGame: true });
-  },
-
-  loadSavedGame: () => {
-    const saved = loadGame();
-    if (!saved) return;
-    set({
-      puzzle: saved.puzzle,
-      solution: saved.solution,
-      board: saved.board,
-      notes: saved.notes,
-      difficulty: saved.difficulty,
-      mistakes: saved.mistakes,
-      timer: saved.timer,
-      hintsRemaining: saved.hintsRemaining,
-      gameStatus: 'playing',
-      isPaused: false,
-      hasSavedGame: true,
-      selectedCell: null,
-      noteMode: false,
-      toastLog: [],
-      history: [],
-      undosRemaining: MAX_UNDO,
-    });
-  },
-
-  discardSavedGame: () => {
-    clearSavedGame();
-    set({ hasSavedGame: false });
-  },
-}));
-
+    resume: () => set({ isPaused: false }),
+  };
+});

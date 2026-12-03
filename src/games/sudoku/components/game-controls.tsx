@@ -10,20 +10,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { Difficulty } from '@/games/sudoku/domain/sudoku';
+import { difficultySchema } from '@/games/sudoku/schemas/difficulty';
+import { formatClock } from '@/lib/format-clock';
 import { Lightbulb } from 'lucide-react';
 
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-}
+/** Labels for the difficulty select, so its closed state reads "Easy", not "easy". */
+const DIFFICULTY_LABELS = { easy: 'Easy', medium: 'Medium', hard: 'Hard' } as const;
 
 export function GameControls() {
-  const { difficulty, mistakes, timer, gameStatus, hintsRemaining, startGame, useHint } =
-    useSudokuStore();
+  const game = useSudokuStore((s) => s.game);
+  const start = useSudokuStore((s) => s.start);
+  const hint = useSudokuStore((s) => s.hint);
 
-  const isPlaying = gameStatus === 'playing';
+  const difficulty = game?.difficulty ?? 'easy';
+  const mistakes = game?.mistakes ?? 0;
+  const hintsRemaining = game?.hintsRemaining ?? 0;
+  const isPlaying = game?.status === 'playing';
 
   return (
     <div className="flex flex-col gap-2 w-full" style={{ maxWidth: 'min(90vw, 450px)' }}>
@@ -31,7 +33,11 @@ export function GameControls() {
       <div className="flex items-center gap-2">
         <Select
           value={difficulty}
-          onValueChange={(val) => startGame(val as Difficulty)}
+          items={DIFFICULTY_LABELS}
+          onValueChange={(val) => {
+            const parsed = difficultySchema.safeParse(val);
+            if (parsed.success) start(parsed.data);
+          }}
         >
           <SelectTrigger className="w-28 shadow-none border-gray-300 dark:border-gray-600">
             <SelectValue />
@@ -42,7 +48,7 @@ export function GameControls() {
             <SelectItem value="hard">Hard</SelectItem>
           </SelectContent>
         </Select>
-        <Button onClick={() => startGame(difficulty)} variant="default" className="shadow-none">
+        <Button onClick={() => start(difficulty)} variant="default" className="shadow-none">
           New Game
         </Button>
         <RulesModal />
@@ -78,9 +84,7 @@ export function GameControls() {
 
         {/* Hint button */}
         <button
-          onClick={() => {
-            if (isPlaying && hintsRemaining > 0) useHint();
-          }}
+          onClick={hint}
           disabled={!isPlaying || hintsRemaining <= 0}
           title={`${hintsRemaining} hint${hintsRemaining !== 1 ? 's' : ''} left`}
           className={
@@ -110,7 +114,7 @@ export function GameControls() {
             <circle cx="12" cy="12" r="10" />
             <polyline points="12 6 12 12 16 14" />
           </svg>
-          {gameStatus === 'idle' ? '00:00' : formatTime(timer)}
+          {formatClock(game?.timer ?? 0)}
         </div>
       </div>
     </div>

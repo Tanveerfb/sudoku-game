@@ -1,27 +1,24 @@
 'use client';
 
 import { useSudokuStore } from '@/games/sudoku/stores/sudoku-store';
+import { useBoardUiStore } from '@/games/sudoku/stores/board-ui-store';
+import { correctCounts } from '@/games/sudoku/domain/board';
+import { MAX_UNDO } from '@/games/sudoku/domain/game';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 
 export function NumberPad() {
-  const { solution, board, puzzle, selectedCell, noteMode, setNumber, clearCell, toggleNoteMode, undo, undosRemaining, history, gameStatus } =
-    useSudokuStore();
+  const game = useSudokuStore((s) => s.game);
+  const enter = useSudokuStore((s) => s.enter);
+  const erase = useSudokuStore((s) => s.erase);
+  const undo = useSudokuStore((s) => s.undo);
+  const noteMode = useBoardUiStore((s) => s.noteMode);
+  const toggleNoteMode = useBoardUiStore((s) => s.toggleNoteMode);
 
-  // Count how many of each number have been correctly placed
-  const usedCounts = Array(10).fill(0);
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 9; c++) {
-      const v = board[r][c];
-      if (v > 0 && board[r][c] === solution[r][c]) {
-        usedCounts[v]++;
-      }
-    }
-  }
-
-  const isActive = gameStatus === 'playing';
-  const selectedIsEditable =
-    selectedCell != null && puzzle[selectedCell[0]][selectedCell[1]] === 0;
+  const usedCounts = game ? correctCounts(game.board, game.solution) : Array<number>(10).fill(0);
+  const isActive = game?.status === 'playing';
+  const undosRemaining = game?.undosRemaining ?? MAX_UNDO;
+  const canUndo = isActive && undosRemaining > 0 && (game?.history.length ?? 0) > 0;
 
   return (
     <div className="flex flex-col items-center gap-3 w-full" style={{ maxWidth: 'min(90vw, 450px)' }}>
@@ -33,14 +30,7 @@ export function NumberPad() {
           return (
             <button
               key={num}
-              onClick={() => {
-                if (!isActive || !selectedIsEditable) return;
-                if (noteMode) {
-                  useSudokuStore.getState().toggleNote(num);
-                } else {
-                  setNumber(num);
-                }
-              }}
+              onClick={() => enter(num)}
               disabled={!isActive || depleted}
               className={cn(
                 'relative flex flex-col items-center justify-center rounded-md border-2 transition-all duration-100 font-bold',
@@ -66,12 +56,7 @@ export function NumberPad() {
 
       {/* Erase + Undo + Note Mode */}
       <div className="flex gap-2 w-full">
-        <Button
-          variant="outline"
-          className="flex-1 gap-1"
-          onClick={() => { if (isActive) clearCell(); }}
-          disabled={!isActive}
-        >
+        <Button variant="outline" className="flex-1 gap-1" onClick={erase} disabled={!isActive}>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="14"
@@ -92,8 +77,8 @@ export function NumberPad() {
         <Button
           variant="outline"
           className="flex-1 gap-1"
-          onClick={() => { if (isActive) undo(); }}
-          disabled={!isActive || undosRemaining <= 0 || history.length === 0}
+          onClick={undo}
+          disabled={!canUndo}
           title={`${undosRemaining} undo${undosRemaining !== 1 ? 's' : ''} left`}
         >
           <svg
@@ -115,7 +100,7 @@ export function NumberPad() {
         <Button
           variant={noteMode ? 'default' : 'outline'}
           className="flex-1 gap-1"
-          onClick={() => { if (isActive) toggleNoteMode(); }}
+          onClick={toggleNoteMode}
           disabled={!isActive}
         >
           <svg

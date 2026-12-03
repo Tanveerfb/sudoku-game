@@ -1,78 +1,71 @@
+/**
+ * The device's own storage: the game in progress and this device's best scores. Every read is
+ * parsed with zod, so a damaged or outdated entry reads as "nothing saved" instead of
+ * breaking the game.
+ */
+import { z } from 'zod';
+import type { SudokuData } from '@/games/sudoku/data/types';
+import { savedGameSchema, type SavedGame } from '@/games/sudoku/schemas/saved-game';
+import { localScoreSchema, type LocalScore } from '@/games/sudoku/schemas/score';
+import { DIFFICULTIES } from '@/games/sudoku/schemas/difficulty';
+import { rankByDifficulty } from '@/games/sudoku/domain/leaderboard';
+
+/** Storage keys. Kept from the June 2026 build so saves made then still load. */
 const SAVE_KEY = 'sudoku-save';
-const LEADERBOARD_KEY = 'sudoku-leaderboard';
+const SCORES_KEY = 'sudoku-leaderboard';
 
-export interface SavedGame {
-  puzzle: number[][];
-  solution: number[][];
-  board: number[][];
-  notes: boolean[][][];
-  difficulty: 'easy' | 'medium' | 'hard';
-  mistakes: number;
-  timer: number;
-  hintsRemaining: number;
-}
+const localScoresSchema = z.array(localScoreSchema);
 
-export interface LeaderboardEntry {
-  difficulty: 'easy' | 'medium' | 'hard';
-  time: number; // seconds
-  mistakes: number;
-  date: string; // ISO string
-}
-
-export function saveGame(state: SavedGame): void {
+/** Reads and parses one key; null when missing, unreadable or invalid. */
+function read<T>(key: string, schema: z.ZodType<T>): T | null {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    const raw = localStorage.getItem(key);
+    if (raw === null) return null;
+    const parsed = schema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : null;
   } catch {
-    // localStorage unavailable (SSR or private browsing)
+    return null; // no localStorage (private mode, server render) or bad JSON
   }
 }
 
-export function loadGame(): SavedGame | null {
+function write(key: string, value: unknown): void {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as SavedGame;
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    return null;
+    // Storage full or blocked: the game still plays, it just won't survive a reload.
   }
 }
 
-export function clearSavedGame(): void {
+function remove(key: string): void {
   try {
-    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(key);
   } catch {
-    // ignore
+    // As above.
   }
 }
 
-export function getLeaderboard(): LeaderboardEntry[] {
-  try {
-    const raw = localStorage.getItem(LEADERBOARD_KEY);
-    if (!raw) return [];
-    return JSON.parse(raw) as LeaderboardEntry[];
-  } catch {
-    return [];
-  }
-}
+export const localStorageData: SudokuData = {
+  loadSavedGame(): SavedGame | null {
+    return read(SAVE_KEY, savedGameSchema);
+  },
 
-export function addLeaderboardEntry(entry: LeaderboardEntry): void {
-  try {
-    const all = getLeaderboard();
-    all.push(entry);
+  saveGame(game) {
+    write(SAVE_KEY, game);
+  },
 
-    // Keep top 5 per difficulty sorted by time ascending
-    const filtered: LeaderboardEntry[] = [];
-    for (const diff of ['easy', 'medium', 'hard'] as const) {
-      const byDiff = all
-        .filter((e) => e.difficulty === diff)
-        // Rank by time, then fewer mistakes as the tiebreaker
-        .sort((a, b) => a.time - b.time || a.mistakes - b.mistakes)
-        .slice(0, 5);
-      filtered.push(...byDiff);
-    }
+  clearSavedGame() {
+    remove(SAVE_KEY);
+  },
 
-    localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(filtered));
-  } catch {
-    // ignore
-  }
-}
+  listLocalScores(): LocalScore[] {
+    return read(SCORES_KEY, localScoresSchema) ?? [];
+  },
+
+  addLocalScore(score) {
+    const ranked = rankByDifficulty([...this.listLocalScores(), score]);
+    write(
+      SCORES_KEY,
+      DIFFICULTIES.flatMap((d) => ranked[d])
+    );
+  },
+};

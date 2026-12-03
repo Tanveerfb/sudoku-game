@@ -1,10 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSudokuStore } from '@/games/sudoku/stores/sudoku-store';
+import { useBoardUiStore } from '@/games/sudoku/stores/board-ui-store';
 import { SudokuBoard } from '@/games/sudoku/components/sudoku-board';
 import { NumberPad } from '@/games/sudoku/components/number-pad';
 import { GameControls } from '@/games/sudoku/components/game-controls';
+import { DIFFICULTIES } from '@/games/sudoku/schemas/difficulty';
+import { useMounted } from '@/hooks/use-mounted';
+import { formatClock as formatTime } from '@/lib/format-clock';
 import {
   Dialog,
   DialogContent,
@@ -14,151 +18,90 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-}
+const ARROWS: Record<string, [number, number]> = {
+  ArrowUp: [-1, 0],
+  ArrowDown: [1, 0],
+  ArrowLeft: [0, -1],
+  ArrowRight: [0, 1],
+};
 
 export default function Home() {
-  const {
-    gameStatus,
-    difficulty,
-    timer,
-    mistakes,
-    selectedCell,
-    noteMode,
-    isPaused,
-    startGame,
-    selectCell,
-    setNumber,
-    toggleNote,
-    clearCell,
-    tick,
-    toggleNoteMode,
-    undo,
-    pauseGame,
-    resumeGame,
-    loadSavedGame,
-    discardSavedGame,
-  } = useSudokuStore();
+  const game = useSudokuStore((s) => s.game);
+  const isPaused = useSudokuStore((s) => s.isPaused);
+  const { findSavedGame, start, continueSaved, enter, erase, undo, tick, pause, resume } =
+    useSudokuStore.getState();
 
-  // Show the "continue?" dialog only on first mount if there's a saved game
-  const [showContinueDialog, setShowContinueDialog] = useState(false);
+  // The device's unfinished game, read once after hydration so server and client markup match.
+  const mounted = useMounted();
+  const saved = useMemo(() => (mounted ? findSavedGame() : null), [mounted, findSavedGame]);
+  const showContinueDialog = mounted && saved !== null && game === null;
 
-  // Load saved-game timer from storage to display in the dialog
-  const [savedTimer, setSavedTimer] = useState(0);
-  const [savedDifficulty, setSavedDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
-
-  // On mount (client only): check localStorage directly for a saved game.
-  // Reading here — not during render — keeps SSR/client markup identical.
+  // No saved game: start an easy one.
   useEffect(() => {
-    let raw: string | null = null;
-    try {
-      raw = localStorage.getItem('sudoku-save');
-    } catch {
-      // ignore
-    }
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        setSavedTimer(parsed.timer ?? 0);
-        setSavedDifficulty(parsed.difficulty ?? 'easy');
-      } catch {
-        // ignore
-      }
-      setShowContinueDialog(true);
-    } else {
-      startGame('easy');
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (mounted && saved === null && useSudokuStore.getState().game === null) start('easy');
+  }, [mounted, saved, start]);
+
+  const status = game?.status;
 
   // Timer tick
   useEffect(() => {
-    if (gameStatus !== 'playing') return;
-    const interval = setInterval(() => {
-      tick();
-    }, 1000);
+    if (status !== 'playing') return;
+    const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
-  }, [gameStatus, tick]);
+  }, [status, tick]);
 
-  // Pause on visibility change / window blur
+  // Pause when the page is hidden or the window loses focus
   useEffect(() => {
-    const onVisibilityChange = () => {
-      if (document.hidden) pauseGame();
-      else resumeGame();
-    };
-    const onBlur = () => pauseGame();
-    const onFocus = () => resumeGame();
+    const onVisibilityChange = () => (document.hidden ? pause() : resume());
+    window.addEventListener('blur', pause);
+    window.addEventListener('focus', resume);
     document.addEventListener('visibilitychange', onVisibilityChange);
-    window.addEventListener('blur', onBlur);
-    window.addEventListener('focus', onFocus);
     return () => {
+      window.removeEventListener('blur', pause);
+      window.removeEventListener('focus', resume);
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      window.removeEventListener('blur', onBlur);
-      window.removeEventListener('focus', onFocus);
     };
-  }, [pauseGame, resumeGame]);
+  }, [pause, resume]);
 
   // Keyboard support
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (gameStatus !== 'playing' || isPaused) return;
+      if (status !== 'playing' || isPaused) return;
 
-      // Ctrl/Cmd + Z — undo
       if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
         e.preventDefault();
         undo();
         return;
       }
-
-      // Arrow keys — move selection
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      const arrow = ARROWS[e.key];
+      if (arrow) {
         e.preventDefault();
-        const [row, col] = selectedCell ?? [4, 4];
-        let newRow = row;
-        let newCol = col;
-        if (e.key === 'ArrowUp') newRow = Math.max(0, row - 1);
-        if (e.key === 'ArrowDown') newRow = Math.min(8, row + 1);
-        if (e.key === 'ArrowLeft') newCol = Math.max(0, col - 1);
-        if (e.key === 'ArrowRight') newCol = Math.min(8, col + 1);
-        selectCell(newRow, newCol);
+        useBoardUiStore.getState().move(arrow[0], arrow[1]);
         return;
       }
-
-      // Number keys 1-9
       if (/^[1-9]$/.test(e.key)) {
         e.preventDefault();
-        const num = parseInt(e.key);
-        if (noteMode) {
-          toggleNote(num);
-        } else {
-          setNumber(num);
-        }
+        enter(Number(e.key));
         return;
       }
-
-      // Delete / Backspace — clear cell
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
-        clearCell();
+        erase();
         return;
       }
-
-      // N — toggle notes mode
       if (e.key === 'n' || e.key === 'N') {
         e.preventDefault();
-        toggleNoteMode();
-        return;
+        useBoardUiStore.getState().toggleNoteMode();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [gameStatus, isPaused, selectedCell, noteMode, setNumber, toggleNote, clearCell, selectCell, toggleNoteMode, undo]);
+  }, [status, isPaused, enter, erase, undo]);
 
-  const isWon = gameStatus === 'won';
+  const isWon = status === 'won';
+  const difficulty = game?.difficulty ?? 'easy';
+  const [winDismissed, setWinDismissed] = useState<object | null>(null);
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-start py-4 px-4 bg-slate-50 dark:bg-slate-950">
@@ -169,13 +112,13 @@ export default function Home() {
         {/* Board wrapper — shows pause overlay when paused */}
         <div className="relative shadow-md rounded-sm">
           <SudokuBoard />
-          {isPaused && gameStatus === 'playing' && (
+          {isPaused && status === 'playing' && (
             <div
               className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 border-2 border-gray-800 dark:bg-gray-950/90 dark:border-gray-400"
               style={{ backdropFilter: 'blur(2px)' }}
             >
               <span className="text-2xl font-bold text-gray-900 mb-3 dark:text-gray-100">Paused</span>
-              <Button onClick={resumeGame} variant="default">
+              <Button onClick={resume} variant="default">
                 Resume
               </Button>
             </div>
@@ -191,11 +134,11 @@ export default function Home() {
         </p>
       </div>
 
-      {/* Continue Game Dialog */}
+      {/* Continue Game Dialog — closing it continues the game, the same as Continue */}
       <Dialog
         open={showContinueDialog}
         onOpenChange={(open) => {
-          if (!open) setShowContinueDialog(false);
+          if (!open) continueSaved();
         }}
       >
         <DialogContent className="sm:max-w-sm shadow-none border-2 border-gray-200 dark:border-gray-700">
@@ -203,32 +146,22 @@ export default function Home() {
             <DialogTitle className="text-xl">Continue your game?</DialogTitle>
             <DialogDescription className="text-sm">
               You have a saved{' '}
-              <span className="font-semibold capitalize text-foreground">{savedDifficulty}</span>{' '}
+              <span className="font-semibold capitalize text-foreground">{saved?.difficulty}</span>{' '}
               game at{' '}
-              <span className="font-semibold text-foreground">{formatTime(savedTimer)}</span>.
+              <span className="font-semibold text-foreground">{formatTime(saved?.timer ?? 0)}</span>.
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2 mt-2">
-            <Button
-              onClick={() => {
-                loadSavedGame();
-                setShowContinueDialog(false);
-              }}
-              className="w-full"
-            >
+            <Button onClick={continueSaved} className="w-full">
               Continue
             </Button>
             <div className="flex gap-2">
-              {(['easy', 'medium', 'hard'] as const).map((d) => (
+              {DIFFICULTIES.map((d) => (
                 <Button
                   key={d}
                   variant="outline"
                   className="flex-1 capitalize shadow-none"
-                  onClick={() => {
-                    discardSavedGame();
-                    startGame(d);
-                    setShowContinueDialog(false);
-                  }}
+                  onClick={() => start(d)}
                 >
                   {d}
                 </Button>
@@ -239,35 +172,38 @@ export default function Home() {
       </Dialog>
 
       {/* Win Dialog */}
-      <Dialog open={isWon} onOpenChange={() => {}}>
+      <Dialog
+        open={isWon && winDismissed !== game}
+        onOpenChange={(open) => {
+          if (!open) setWinDismissed(game);
+        }}
+      >
         <DialogContent className="sm:max-w-sm shadow-none border-2 border-gray-200 dark:border-gray-700">
           <DialogHeader>
             <DialogTitle className="text-2xl text-center">You Won!</DialogTitle>
             <DialogDescription className="text-base text-center">
               Puzzle solved in{' '}
-              <span className="font-semibold text-foreground">{formatTime(timer)}</span>{' '}
+              <span className="font-semibold text-foreground">{formatTime(game?.timer ?? 0)}</span>{' '}
               with{' '}
-              <span className="font-semibold text-foreground">{mistakes}</span>{' '}
-              mistake{mistakes !== 1 ? 's' : ''}.
+              <span className="font-semibold text-foreground">{game?.mistakes ?? 0}</span>{' '}
+              mistake{game?.mistakes !== 1 ? 's' : ''}.
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2 mt-2">
-            <Button onClick={() => startGame(difficulty)} className="w-full">
+            <Button onClick={() => start(difficulty)} className="w-full">
               Play Again ({difficulty})
             </Button>
             <div className="flex gap-2">
-              {(['easy', 'medium', 'hard'] as const)
-                .filter((d) => d !== difficulty)
-                .map((d) => (
-                  <Button
-                    key={d}
-                    variant="outline"
-                    className="flex-1 capitalize shadow-none"
-                    onClick={() => startGame(d)}
-                  >
-                    {d}
-                  </Button>
-                ))}
+              {DIFFICULTIES.filter((d) => d !== difficulty).map((d) => (
+                <Button
+                  key={d}
+                  variant="outline"
+                  className="flex-1 capitalize shadow-none"
+                  onClick={() => start(d)}
+                >
+                  {d}
+                </Button>
+              ))}
             </div>
           </div>
         </DialogContent>

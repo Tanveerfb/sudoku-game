@@ -1,0 +1,41 @@
+# Data model — Sudoku
+
+Entities, where they live, and what must stay true. The zod schemas in
+`src/games/sudoku/schemas/` are the definitions; this file says why. Verified against the code
+2026-12-04.
+
+## Saved game — `savedGameSchema`, device storage key `sudoku-save`
+
+The game in progress, so a reload can continue it. One per device.
+
+| Field | Meaning |
+| --- | --- |
+| `puzzle` | the clues, 9×9, 0 = empty |
+| `solution` | the one solution |
+| `board` | clues plus the player's entries |
+| `notes` | 9×9×10 pencil marks (index 0 unused) |
+| `difficulty` | `easy` · `medium` · `hard` |
+| `mistakes`, `timer` (s), `hintsRemaining`, `hintsUsed` | counters; `hintsUsed` added 2026-12, defaults to 0 |
+
+Invariants:
+
+- **Written while playing, cleared on a win or a new game.** A solved board is never left
+  saved; one written by the June 2026 build is cleared when found.
+- The undo history is **not** saved: a continued game starts with fresh undos.
+- The timer is written on every move, on pause, and every 5 seconds.
+- A save that fails the schema reads as "no saved game", never as an error.
+
+## Local score — `localScoreSchema`, device storage key `sudoku-leaderboard`
+
+A finished game on this device's leaderboard: `difficulty`, `time` (s), `mistakes`,
+`hintsUsed` (added 2026-12, defaults to 0), `date` (ISO).
+
+- **Kept: the best 5 per difficulty**, ranked by time, then mistakes, then hints
+  (`domain/leaderboard.ts`).
+- Written once per win, by the store, when the game reports `won`.
+
+## Planned — online score (Firestore)
+
+Decided 2026-12-04, not built: a `scores` collection in the `sudoku-game` Firebase project,
+written from the browser under anonymous auth, with a nickname. Fields and rules are added
+here when it is built (`conventions.md`, the §FORMS/§SECURITY/§FIREBASE exception).

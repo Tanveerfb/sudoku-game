@@ -1,17 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
-import { getLeaderboard, type LeaderboardEntry } from '@/games/sudoku/data/local-storage';
+import { sudokuData } from '@/games/sudoku/data';
+import { rankByDifficulty } from '@/games/sudoku/domain/leaderboard';
+import { DIFFICULTIES as DIFFICULTY_ORDER, type Difficulty } from '@/games/sudoku/schemas/difficulty';
+import { useMounted } from '@/hooks/use-mounted';
+import { formatClock as formatTime } from '@/lib/format-clock';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-}
 
 function formatDate(iso: string): string {
   try {
@@ -25,26 +23,11 @@ function formatDate(iso: string): string {
   }
 }
 
-const DIFFICULTY_ORDER = ['easy', 'medium', 'hard'] as const;
-type Difficulty = (typeof DIFFICULTY_ORDER)[number];
-
 export default function LeaderboardPage() {
-  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
-
-  useEffect(() => {
-    setEntries(getLeaderboard());
-  }, []);
-
-  const byDifficulty = DIFFICULTY_ORDER.reduce<Record<Difficulty, LeaderboardEntry[]>>(
-    (acc, d) => {
-      acc[d] = entries
-        .filter((e) => e.difficulty === d)
-        // Rank by time, then fewer mistakes as the tiebreaker
-        .sort((a, b) => a.time - b.time || a.mistakes - b.mistakes);
-      return acc;
-    },
-    { easy: [], medium: [], hard: [] }
-  );
+  // Read after hydration, so the server render and the first client render match.
+  const mounted = useMounted();
+  const entries = useMemo(() => (mounted ? sudokuData.listLocalScores() : []), [mounted]);
+  const byDifficulty = useMemo(() => rankByDifficulty(entries), [entries]);
 
   const badgeVariant: Record<Difficulty, 'default' | 'secondary' | 'destructive'> = {
     easy: 'secondary',

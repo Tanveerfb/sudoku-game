@@ -1,17 +1,28 @@
 'use client';
 
 import { useSudokuStore } from '@/games/sudoku/stores/sudoku-store';
+import { useBoardUiStore } from '@/games/sudoku/stores/board-ui-store';
 import { SudokuCell } from '@/games/sudoku/components/sudoku-cell';
+import { emptyBoard, emptyNotes } from '@/games/sudoku/domain/board';
 import { cn } from '@/lib/cn';
 
-export function SudokuBoard() {
-  const { board, puzzle, solution, notes, selectedCell, gameStatus, selectCell } =
-    useSudokuStore();
+const BLANK = emptyBoard();
+const BLANK_NOTES = emptyNotes();
 
-  const selectedRow = selectedCell ? selectedCell[0] : -1;
-  const selectedCol = selectedCell ? selectedCell[1] : -1;
-  const selectedValue =
-    selectedCell ? board[selectedCell[0]][selectedCell[1]] : 0;
+export function SudokuBoard() {
+  const game = useSudokuStore((s) => s.game);
+  const selected = useBoardUiStore((s) => s.selected);
+  const select = useBoardUiStore((s) => s.select);
+
+  const board = game?.board ?? BLANK;
+  const puzzle = game?.puzzle ?? BLANK;
+  const solution = game?.solution ?? BLANK;
+  const notes = game?.notes ?? BLANK_NOTES;
+  const isPlaying = game?.status === 'playing';
+
+  const selectedRow = selected ? selected[0] : -1;
+  const selectedCol = selected ? selected[1] : -1;
+  const selectedValue = selected ? board[selected[0]][selected[1]] : 0;
 
   return (
     <div
@@ -61,7 +72,7 @@ export function SudokuBoard() {
               notes={notes[r][c]}
               className={cn(borderR, borderB)}
               onClick={() => {
-                if (gameStatus === 'playing') selectCell(r, c);
+                if (isPlaying) select([r, c]);
               }}
             />
           );

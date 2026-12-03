@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useSudokuStore } from '@/games/sudoku/stores/sudoku-store';
+import { useActivityStore } from '@/games/sudoku/stores/activity-store';
 import {
   Dialog,
   DialogContent,
@@ -10,13 +10,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { formatClock as formatTime } from '@/lib/format-clock';
 import { ScrollText, OctagonX, CircleCheck, Info } from 'lucide-react';
-
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-}
 
 const ICONS = {
   error: <OctagonX size={15} className="text-red-500 shrink-0 mt-0.5" />,
@@ -25,7 +20,7 @@ const ICONS = {
 } as const;
 
 export function ActivityLog() {
-  const toastLog = useSudokuStore((s) => s.toastLog);
+  const toastLog = useActivityStore((s) => s.entries);
   const [open, setOpen] = useState(false);
 
   // Newest first
