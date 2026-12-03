@@ -1,3 +1,40 @@
 {
-  "enableAllProjectMcpServers": true
+  "enableAllProjectMcpServers": true,
+  "extraKnownMarketplaces": {
+    "tanveerfb": {
+      "source": {
+        "source": "github",
+        "repo": "Tanveerfb/fleet-standards"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "fleet@tanveerfb": true
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/fleet/scripts/block-shell-writes.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/fleet/scripts/after-compact.mjs\" --project-copy",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
 }
