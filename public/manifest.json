@@ -4,8 +4,8 @@
   "description": "Classic Sudoku puzzle game — play offline",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#1e293b",
+  "background_color": "#121412",
+  "theme_color": "#121412",
   "icons": [
     {
       "src": "/icon.svg",

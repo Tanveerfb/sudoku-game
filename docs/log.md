@@ -12,9 +12,24 @@ that entry gets `**RETIRED — <what replaced it>, commit <hash>**` as its first
 
 ---
 
-### 2026-12-04 (2nd session) — motif: Ink and moss
+### 2026-12-04 (2nd session) — motif: Ink and moss, then tokens
 
-One commit on `dev` (this one), pushed; preview only.
+Commits `25474d6` (motif) and the tokens commit after it, on `dev`, pushed; preview only.
+
+**Tokens** (owner: "Do tokens next"): contrast checked exactly by a script — every text pair
+passed (lowest 5.13:1, moss on cell-same, light), but `line-strong` (control outlines) was
+2.01:1 dark and 1.74:1 light; on the owner's yes it became `#656b5f` / `#8e897c` (3.37 and
+3.01:1). `src/styles/globals.css` rewritten: motif variables in `:root`/`.dark`, `@theme`
+utilities (`bg-ground`, `text-moss`, `border-line-strong`, `font-display`, `text-digit`,
+`h-key`…), shadcn names pointed at them, radius 4 px, unused sidebar/chart variables removed.
+`layout.tsx`: Inter and Shippori Mincho via `next/font` (Geist sans dropped; Geist Mono kept
+for the timer and rules table), `defaultTheme="dark"` with `enableSystem={false}`, theme
+colour `#121412`; page and body backgrounds on `bg-ground`; manifest colours. Seen in the
+built-in browser: html has `dark` on a fresh load, body `#121412` / `#e9e6dc`, Inter, primary
+button moss, dialog title in Shippori Mincho; at 390 px no sideways scroll. The board and
+header keep their old greys until the component round — a mixed look on the preview.
+
+**Motif:**
 
 Resumed; relay matched (`dev` @ `023deca`, clean, in step with origin). Ran `design-motif`.
 Brief from the owner: "calm and focused", nothing off the table, "no linked motif" (its own

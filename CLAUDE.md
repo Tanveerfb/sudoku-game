@@ -100,7 +100,7 @@ Verified against `package.json` and `node_modules`, **2026-12-04**.
 | Next.js | 16.2.9, App Router, `output: 'export'` (static) |
 | React / TypeScript | 19.2.4 / 5, strict |
 | Node | 26 (`.nvmrc`, `engines`); built and tested on 26.14 |
-| Styling | Tailwind v4 (CSS-first), shadcn on Base UI, `next-themes`, Geist |
+| Styling | Tailwind v4 (CSS-first), Ink and moss tokens in `src/styles/globals.css`, shadcn on Base UI, `next-themes` (dark default), Inter + Shippori Mincho |
 | State | zustand 5: `sudoku-store` (the game), `board-ui-store`, `activity-store` |
 | Validation | zod 4 (`src/games/sudoku/schemas/`) |
 | Tests | Vitest 5 (`src/**/*.test.ts`) |

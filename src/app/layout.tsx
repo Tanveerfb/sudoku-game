@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter, Shippori_Mincho } from "next/font/google";
 import Link from "next/link";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { Toaster } from "@/components/ui/sonner";
@@ -8,8 +8,15 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
 import "@/styles/globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+// Title, headings and board digits (design-system.md). Not a variable font: weights listed.
+const shipporiMincho = Shippori_Mincho({
+  variable: "--font-shippori-mincho",
+  weight: ["500", "600", "700"],
   subsets: ["latin"],
 });
 
@@ -30,10 +37,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
-    { media: "(prefers-color-scheme: dark)", color: "#020617" },
-  ],
+  // The app opens dark whatever the system says, so the browser chrome matches dark (--ground).
+  themeColor: "#121412",
 };
 
 export default function RootLayout({
@@ -45,10 +50,11 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${shipporiMincho.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-50 dark:bg-slate-950">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <body className="min-h-full flex flex-col bg-ground text-ink">
+        {/* Dark first (owner, 2026-12-04); the toggle still switches, and the choice is kept. */}
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           {/* Navigation header */}
           <header className="w-full border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
             <nav className="mx-auto flex items-center justify-between px-4 py-3 max-w-lg">

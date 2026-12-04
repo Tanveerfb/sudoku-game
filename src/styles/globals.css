@@ -4,41 +4,60 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Tokens — Ink and moss (design-system.md). The scheme values live in :root (light) and
+ * .dark below; @theme exposes them as utilities (bg-ground, text-moss, border-line-strong…).
+ * The shadcn names (background, primary, border…) point at the same values, so the ui kit
+ * and the motif share one palette.
+ */
 @theme inline {
+  /* Motif colours */
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-cell: var(--cell);
+  --color-cell-peer: var(--cell-peer);
+  --color-cell-same: var(--cell-same);
+  --color-cell-selected: var(--cell-selected);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-box-line: var(--box-line);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-moss: var(--moss);
+  --color-on-moss: var(--on-moss);
+  --color-wrong: var(--wrong);
+  --color-rake: var(--rake);
+
+  /* shadcn names, mapped onto the motif */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Type: Inter for everything, Shippori Mincho for the title, headings and board digits */
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-shippori-mincho);
+  --font-heading: var(--font-shippori-mincho);
+  /* Still used by the timer and the rules table until the component round replaces them. */
+  --font-mono: var(--font-geist-mono);
+  --text-digit: clamp(1.125rem, 5vw, 1.75rem);
+  --text-note: clamp(0.5625rem, 2.6vw, 0.75rem);
+
+  /* Shape: 4 px controls, 14 px bottom sheet */
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -46,75 +65,70 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sheet: 0.875rem;
+
+  /* Sizes */
+  --spacing-touch: 2.75rem; /* 44 px: the smallest control */
+  --spacing-key: 3.25rem; /* 52 px: a number key on a phone */
+  --spacing-key-lg: 4rem; /* 64 px: a number key in the desktop pad */
 }
 
+/* Light: ink on warm paper */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --ground: #f1eee6;
+  --surface: #faf8f2;
+  --cell: #fbfaf6;
+  --cell-peer: #eeeadf;
+  --cell-same: #ece4cc;
+  --cell-selected: #e0e8d3;
+  --line: #ddd6c6;
+  --line-strong: #8e897c;
+  --box-line: #6f6a5a;
+  --ink: #1f211c;
+  --ink-muted: #5d5f52;
+  --moss: #476638;
+  --on-moss: #f7f5ee;
+  --wrong: #a3402b;
+  --rake: rgba(31, 33, 28, 0.035);
+  --radius: 0.25rem;
+
+  --background: var(--ground);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--moss);
+  --primary-foreground: var(--on-moss);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--ink);
+  --muted: var(--cell-peer);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--cell-peer);
+  --accent-foreground: var(--ink);
+  --destructive: var(--wrong);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--moss);
 }
 
+/* Dark, the default: stone and ink */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --ground: #121412;
+  --surface: #1b1e1a;
+  --cell: #1a1d19;
+  --cell-peer: #22271f;
+  --cell-same: #2c2c22;
+  --cell-selected: #2b3524;
+  --line: #2e342b;
+  --line-strong: #656b5f;
+  --box-line: #6a7563;
+  --ink: #e9e6dc;
+  --ink-muted: #a3a796;
+  --moss: #8fb07a;
+  --on-moss: #121412;
+  --wrong: #e8957f;
+  --rake: rgba(233, 230, 220, 0.025);
 }
 
 @layer base {

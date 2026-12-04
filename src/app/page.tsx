@@ -104,7 +104,7 @@ export default function Home() {
   const [winDismissed, setWinDismissed] = useState<object | null>(null);
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-start py-4 px-4 bg-slate-50 dark:bg-slate-950">
+    <main className="min-h-screen flex flex-col items-center justify-start py-4 px-4 bg-ground">
       <div className="flex flex-col items-center gap-3 w-full" style={{ maxWidth: 'min(90vw, 450px)' }}>
         {/* Controls */}
         <GameControls />

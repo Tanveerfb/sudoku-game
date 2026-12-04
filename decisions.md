@@ -132,3 +132,20 @@ moss** (picked), Wabi-sabi, or decide for me. The full mockup was locked on its 
 Not covered: tokens (`@theme`) and the component round, which wait for the owner's say-so.
 The locked mockup is kept as the Design-canvas source files rather than one static
 `docs/design/motif.html`, since that is the form it was approved in.
+
+## 2026-12-04 — Tokens set; control outlines darkened to pass 3:1
+
+**The locked mockup's values are tokens in `src/styles/globals.css`** (owner: "Do tokens
+next"), with the shadcn names pointed at them, Inter and Shippori Mincho loaded with
+`next/font`, and the app **dark by default without following the system setting**, which is
+what "dark first" asked for; the toggle still switches.
+
+**One value changed:** checked exactly by script, every text pair passed (lowest 5.13:1), but
+the outline on buttons, inputs and number keys was 2.01:1 in dark and 1.74:1 in light, under
+the 3:1 a control boundary needs. The nearest passing shades of the same hue, `#656b5f` dark
+and `#8e897c` light, replace `#424a3e` and `#bdb6a5`, on the owner's yes. Offered instead:
+keep the faint outlines and give every outline-only control a surface fill.
+
+Geist (sans) was dropped for Inter, the mockup's body font. Geist Mono stays for the timer and
+rules table until the component round. The unused shadcn sidebar and chart variables were
+removed.

@@ -36,7 +36,7 @@ export default function LeaderboardPage() {
   };
 
   return (
-    <main className="min-h-screen flex flex-col items-center py-8 px-4 bg-slate-50 dark:bg-slate-950">
+    <main className="min-h-screen flex flex-col items-center py-8 px-4 bg-ground">
       <div className="w-full max-w-lg flex flex-col gap-6">
         {/* Header */}
         <div className="flex items-center gap-4">
