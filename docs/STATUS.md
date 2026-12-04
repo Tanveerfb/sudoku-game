@@ -88,8 +88,6 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 4. **Finish checking the kit:** film its motion (sheet, slips, press, loading fade); run it on
    the Android emulator and WebKit; the owner's eye on the derived light-theme lift and scrim.
 5. **AI features** — the owner wants some later; `ai-setup` then. Not this round.
-6. **`rules/options/credit.md` is missing** though the *Rules* line declares `credit`; a
-   `sync-standards` pass copies it.
 
 ---
 

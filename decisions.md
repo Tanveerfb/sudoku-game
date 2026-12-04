@@ -315,3 +315,9 @@ adding `@supabase/supabase-js`.
   copies the other repo's applied migrations into its own `supabase/migrations/`; the copies
   are never edited. Brainstack's next push needs the same step. Declined: Brainstack's repo
   pushing every migration until an arcade repo exists.
+
+## 2026-12-04 — `rules/options/credit.md` copied in
+
+The *Rules* line has declared `credit` since adoption, but the option's file was never copied.
+Copied from the installed fleet plugin (v4.1.0, identical to `.claude/fleet/`'s copy); read
+on demand, never imported (§SCOPE).
