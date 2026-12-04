@@ -9,14 +9,14 @@ checkpoint. History lives in [`docs/log.md`](./log.md).
 
 **State:** on the fleet standard (v4.1.0) since 2026-12-04. `dev` holds the tidy-up (code in
 `src/games/sudoku/`, Node 26, zod, 58 Vitest tests, the non-visual bugs fixed), the **built
-Ink and moss kit**, and the **online leaderboard built but not live**: Supabase (the shared
-Brainstack project, the manager's call under the owner's delegation), anonymous players,
-nickname at a win, the top ten per difficulty; the migration written, not applied; no keys
-set. Firebase removed. Not released: production (`master` @ `137ac27`) is still the June
-build.
-**Next:** the live steps, each on the owner's go, in order (Open item 3).
-**Blocked on:** the owner's go for turning on anonymous sign-in, applying the migration,
-setting the keys (Brainstack's `keepalive` fix is applied); and his review and `git CPR`.
+Ink and moss kit**, and the **online leaderboard, live on the shared Supabase project**
+(Brainstack's, the manager's call under the owner's delegation): anonymous sign-in on, the
+`sudoku_scores` migration applied, both public keys in `.env.local` and Vercel (Production and
+Preview). Firebase removed. Not released: production (`master` @ `137ac27`) is still the June
+build; it picks up the keys at the next `master` deploy.
+**Next:** the studio manager audits the live steps; then the owner reviews `dev` and says
+`git CPR`.
+**Blocked on:** the manager's audit; the owner's review and `git CPR`.
 **Don't trust:** the kit's motion has not been seen on film; nothing was checked in real
 phone engines (Android emulator, WebKit); generator timings are from Node on the PC.
 **Live:** the owner reviews on his phone; mockups go up as Artifacts. A studio-manager session
@@ -46,11 +46,12 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
   `schemas/`, `data/` (device storage and the Supabase adapter), `stores/` (game, board UI,
   activity), `components/`. Shared: `src/components/` (the kit), `src/hooks/use-mounted.ts`,
   `src/lib/` (`cn`, `format-clock`, `env`, `supabase`). Registry: `components.md`.
-- **Leaderboard:** online top ten per difficulty from `sudoku_top_scores` (shows its error
-  state until the keys and the migration exist), then this device's best 5 as a best-time card
-  and a brushed list. `supabase/migrations/20261204180000_sudoku_scores.sql` holds the table,
-  RLS, checks, hourly cap and the read function (`data-model.md`). `environment.md` lists the
-  two public variables, not set yet.
+- **Leaderboard:** online top ten per difficulty from `sudoku_top_scores`, then this device's
+  best 5 as a best-time card and a brushed list. `supabase/migrations/20261204180000_sudoku_scores.sql`
+  (applied 2026-12-04) holds the table, RLS, checks, hourly cap and the read function
+  (`data-model.md`); Brainstack's two applied migrations sit beside it, fetched, never edited.
+  `environment.md` lists the two public variables, set. One test row is on the live easy board:
+  "Test fox", 0:45.
 - **Generator:** hard puzzles have 22–24 clues; over 100 runs in Node 26, median 115 ms,
   worst 246 ms.
 - **Look:** Ink and moss throughout — tokens in `src/styles/globals.css` (with depth and
@@ -72,18 +73,12 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 1. **Owner review of `dev`** — the preview link is in the latest commit's Vercel status. Then
    `git CPR` releases it to `master`.
 2. **Branch protection** — owner said "not now"; raise again at that first release.
-3. **Take the online leaderboard live**, each step on the owner's go, in this order (the
-   manager's conditions, `decisions.md`):
-   1. **Brainstack's `keepalive` policy: fixed** (owner: "Fix it first") — Brainstack commit
-      `3258c46`, migration `20261204120000_keepalive_server_only.sql`, applied; confirmed by
-      the studio manager 2026-12-04.
-   2. **The shared migration history: settled** (owner: "Fetch before each push") — run
-      `supabase migration fetch --remote` before every push; never edit the fetched copies.
-   3. **Anonymous sign-in on** for the project (Supabase's rate limit left on).
-   4. **Apply `20261204180000_sudoku_scores.sql`** with the CLI, `--dry-run` first; read the
-      policies back.
-   5. **The two public keys** into `.env.local` and Vercel (Production, Preview) by the CLI.
-   6. See it on the `dev` preview: post a time, see it listed with "you".
+3. **Online leaderboard: live steps done 2026-12-04**, each on the owner's go (keepalive fix
+   in Brainstack `3258c46`; history fetched; anonymous sign-in on; migration applied and read
+   back; keys set). Left: the studio manager's audit; **the "Test fox" test row** — remove it
+   before release, on the owner's go (a write to the live project); the hourly cap, not yet
+   exercised. Every later migration: `migration fetch --remote` first, a version no other repo
+   has used.
 4. **Finish checking the kit:** film its motion (sheet, slips, press, loading fade); run it on
    the Android emulator and WebKit; the owner's eye on the derived light-theme lift and scrim.
 5. **AI features** — the owner wants some later; `ai-setup` then. Not this round.
@@ -93,12 +88,19 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 ## Verified this checkpoint, by measurement
 
 - Gates, Node 26.14: `vitest run` 58 passed; `tsc --noEmit`, `eslint`, `npm run build` exit 0.
-- The online leaderboard with no keys set, built-in browser at 390 px: the leaderboard shows
-  "Couldn't load the leaderboard" with Try again and the device's best below; the solved sheet
-  shows the nickname field, refuses `<fox>` with its message under the brushed line (turned
-  `wrong`), and a valid name fails to post with "Your time wasn't posted… still saved on this
-  device" and Try again. **Not seen:** a real post, the list with names, "you", the hourly cap —
-  they need the live steps.
+- **The online leaderboard, live**, local `npm run dev` with the real keys: a win posted "Test
+  fox" at 0:45 ("Posted as Test fox."), the leaderboard listed it first with "you", no console
+  errors. Read back from the database (`db query --read-only`): RLS on, the two policies,
+  `authenticated` may insert only the five score columns and select, `anon` nothing;
+  `sudoku_top_scores` security definer with an empty search path, callable by both roles; the
+  cap function callable by neither; the trigger present; `keepalive` closed to both. As the
+  anonymous player over REST: update, delete and a forged `user_id` refused (403), a 3-second
+  time refused by its check, a raw read returns only the player's own row, `keepalive` 403,
+  Brainstack's tables empty. Supabase advisors: warnings only, all expected (the public read
+  function; own-row policies reachable by anonymous users), plus Brainstack's leaked-password
+  protection off (not Sudoku's). **Not seen:** the hourly cap; two players' rows side by side.
+- Earlier, with no keys: the error state with Try again, the nickname refusing `<fox>`, a
+  failed post's message.
 - The built kit in the built-in browser on `npm run dev`, 2026-12-04: desktop (board and
   3×3 pad side by side), 390 px and 360 px (no sideways scroll; cells 37.6 px at 390, keys
   52 px). Seen working: continue sheet (centred on desktop, bottom sheet on a phone; Escape

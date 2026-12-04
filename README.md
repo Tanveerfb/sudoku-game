@@ -9,7 +9,7 @@ A classic Sudoku game for the browser. Play it at
 - Dark by default, with a light theme; full keyboard play (arrows, 1–9, Delete, N for notes, Ctrl+Z)
 - Plays offline once loaded, and picks up an unfinished game after a reload
 - An online leaderboard under a nickname, no account needed, beside your best times on this
-  device (the online part goes live once its database is set up)
+  device
 
 Built by [Tinker Together](https://tinkertogether.studio). It will join Tinker Arcade, a
 home for the studio's games.

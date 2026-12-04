@@ -12,6 +12,31 @@ that entry gets `**RETIRED — <what replaced it>, commit <hash>**` as its first
 
 ---
 
+### 2026-12-04 (3rd session, last) — The online leaderboard goes live on Supabase
+
+Commits `488386b`, `210743f` and the docs commit after them, on `dev`. The studio manager
+confirmed Brainstack's keepalive fix (Brainstack `3258c46`, policy dropped, `authenticated`
+revoked); then each step on the owner's go, asked one at a time.
+
+- **Version clash, caught before the push.** Brainstack's fix used version `20261204120000`,
+  the same as Sudoku's migration; the CLI keys by version, so `db push` would have skipped
+  Sudoku's table. Renamed to `20261204180000` (`git mv`, never applied). `decisions.md`.
+- **Anonymous sign-in:** owner chose "You flip it"; he turned it on in the dashboard ("It's on").
+- **Migration:** `supabase link` (no database password needed: the CLI uses a temporary
+  login role), `migration list --remote` (remote `20261119120000`, `20261204120000`),
+  `migration fetch --remote` (the two copies; init differs from Brainstack's file in blank
+  lines only), `db push --dry-run --remote` (only Sudoku's), then on "Apply it" the push.
+  Read back with `db query --remote --read-only` (without `--read-only` the CLI refuses in
+  agent mode; `information_schema` grant views came back empty for other roles, so the
+  privilege functions were used). Advisors: expected warnings only.
+- **Keys:** on "Set them", the publishable key taken through a filter that prints only
+  `type: publishable` (the secret never printed), `.env.local` written, `vercel link`, both
+  values added for Production and Preview, then pulled back and compared.
+- **Seen working** locally with the real keys: a post as "Test fox" (0:45 on easy), listed
+  with "you"; the negative REST checks in `docs/STATUS.md`. The test row is still on the live
+  board.
+- **For the manager:** Brainstack's leaked-password protection is off (Supabase advisor).
+
 ### 2026-12-04 (3rd session, later) — Supabase: Firebase out, the online leaderboard built
 
 Commits `39a26de` (Firebase dropped) and the leaderboard commit after it, on `dev`. Gates,
