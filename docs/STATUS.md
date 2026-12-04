@@ -15,9 +15,8 @@ nickname at a win, the top ten per difficulty; the migration written, not applie
 set. Firebase removed. Not released: production (`master` @ `137ac27`) is still the June
 build.
 **Next:** the live steps, each on the owner's go, in order (Open item 3).
-**Blocked on:** the Brainstack `keepalive` fix (owner chose to fix it first; it is applied
-from Brainstack's repo, routed through the studio manager); then the owner's go for turning on
-anonymous sign-in, applying the migration, setting the keys; and his review and `git CPR`.
+**Blocked on:** the owner's go for turning on anonymous sign-in, applying the migration,
+setting the keys (Brainstack's `keepalive` fix is applied); and his review and `git CPR`.
 **Don't trust:** the kit's motion has not been seen on film; nothing was checked in real
 phone engines (Android emulator, WebKit); generator timings are from Node on the PC.
 **Live:** the owner reviews on his phone; mockups go up as Artifacts. A studio-manager session
@@ -49,7 +48,7 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
   `src/lib/` (`cn`, `format-clock`, `env`, `supabase`). Registry: `components.md`.
 - **Leaderboard:** online top ten per difficulty from `sudoku_top_scores` (shows its error
   state until the keys and the migration exist), then this device's best 5 as a best-time card
-  and a brushed list. `supabase/migrations/20261204120000_sudoku_scores.sql` holds the table,
+  and a brushed list. `supabase/migrations/20261204180000_sudoku_scores.sql` holds the table,
   RLS, checks, hourly cap and the read function (`data-model.md`). `environment.md` lists the
   two public variables, not set yet.
 - **Generator:** hard puzzles have 22–24 clues; over 100 runs in Node 26, median 115 ms,
@@ -75,13 +74,13 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 2. **Branch protection** — owner said "not now"; raise again at that first release.
 3. **Take the online leaderboard live**, each step on the owner's go, in this order (the
    manager's conditions, `decisions.md`):
-   1. **Brainstack's `keepalive` policy** fixed first (owner: "Fix it first") — exact SQL in
-      the 2026-12-04 log entry; applied from Brainstack's repo by its session or the owner,
-      never from here. Handed to the studio manager to route.
+   1. **Brainstack's `keepalive` policy: fixed** (owner: "Fix it first") — Brainstack commit
+      `3258c46`, migration `20261204120000_keepalive_server_only.sql`, applied; confirmed by
+      the studio manager 2026-12-04.
    2. **The shared migration history: settled** (owner: "Fetch before each push") — run
       `supabase migration fetch --remote` before every push; never edit the fetched copies.
    3. **Anonymous sign-in on** for the project (Supabase's rate limit left on).
-   4. **Apply `20261204120000_sudoku_scores.sql`** with the CLI, `--dry-run` first; read the
+   4. **Apply `20261204180000_sudoku_scores.sql`** with the CLI, `--dry-run` first; read the
       policies back.
    5. **The two public keys** into `.env.local` and Vercel (Production, Preview) by the CLI.
    6. See it on the `dev` preview: post a time, see it listed with "you".

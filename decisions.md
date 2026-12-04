@@ -321,3 +321,12 @@ adding `@supabase/supabase-js`.
 The *Rules* line has declared `credit` since adoption, but the option's file was never copied.
 Copied from the installed fleet plugin (v4.1.0, identical to `.claude/fleet/`'s copy); read
 on demand, never imported (§SCOPE).
+
+## 2026-12-04 — Sudoku's migration renamed to `20261204180000`
+
+Brainstack's keepalive fix landed as `20261204120000_keepalive_server_only.sql`, the same
+version as Sudoku's `20261204120000_sudoku_scores.sql`. The CLI keys migrations by version,
+so with that version already in the shared history `db push` would treat Sudoku's as applied
+and never create the table. Sudoku's was not applied anywhere, so it was renamed (`git mv`)
+to a later version. In a shared project, pick a version no other repo has used: check the
+remote history (`migration list`) before naming a new one.

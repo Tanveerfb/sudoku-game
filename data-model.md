@@ -42,7 +42,7 @@ The name last posted to the online leaderboard, offered again next time. Parsed 
 
 ## Online score — `sudoku_scores` (Supabase, the shared arcade project)
 
-Written 2026-12-04 as `supabase/migrations/20261204120000_sudoku_scores.sql`; **not applied
+Written 2026-12-04 as `supabase/migrations/20261204180000_sudoku_scores.sql`; **not applied
 yet** (each apply is the owner's go). Zod side: `src/games/sudoku/schemas/online-score.ts`.
 
 | Column | Type | Rule |
