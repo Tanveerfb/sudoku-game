@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { DIFFICULTIES, type Difficulty } from '@/games/sudoku/schemas/difficulty';
 import { DIFFICULTY_LABELS } from '@/games/sudoku/components/game-controls';
 import { formatClock } from '@/lib/format-clock';
+import { PostScoreForm } from '@/games/sudoku/components/post-score-form';
 
 /** "Continue your game?" — closing it continues, the same as Continue. */
 export function ContinueSheet({
@@ -132,8 +133,10 @@ export function SolvedSheet({
           </div>
         ))}
       </dl>
+      {/* The database refuses times under ten seconds, so there is nothing to post. */}
+      {time >= 10 && <PostScoreForm difficulty={difficulty} time={time} mistakes={mistakes} hints={hints} />}
       <div className="flex items-center justify-between gap-2">
-        <Button size="lg" onClick={() => onStart(difficulty)} autoFocus>
+        <Button variant="text" className="-ml-3 text-moss decoration-moss" onClick={() => onStart(difficulty)}>
           Play {difficulty} again
         </Button>
         <span className="flex gap-1">

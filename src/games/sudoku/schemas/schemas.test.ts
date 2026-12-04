@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { savedGameSchema } from '@/games/sudoku/schemas/saved-game';
 import { localScoreSchema } from '@/games/sudoku/schemas/score';
+import {
+  newOnlineScoreSchema,
+  nicknameSchema,
+  onlineScoreSchema,
+} from '@/games/sudoku/schemas/online-score';
 import { emptyNotes } from '@/games/sudoku/domain/board';
 import { PUZZLE, SOLVED } from '@/games/sudoku/domain/fixtures';
 import { rankByDifficulty } from '@/games/sudoku/domain/leaderboard';
@@ -59,5 +64,36 @@ describe('localScoreSchema and ranking', () => {
     ]);
     expect(ranked.hard).toHaveLength(1);
     expect(ranked.medium).toEqual([]);
+  });
+});
+
+describe('the online leaderboard', () => {
+  it('takes a nickname of 1 to 20 letters, numbers, spaces, dots or dashes, trimmed', () => {
+    expect(nicknameSchema.parse('  quiet fox ')).toBe('quiet fox');
+    expect(nicknameSchema.safeParse('q').success).toBe(true);
+    expect(nicknameSchema.safeParse('mossbank_2.0-ü').success).toBe(true);
+    expect(nicknameSchema.safeParse('a'.repeat(20)).success).toBe(true);
+  });
+
+  it('refuses an empty, long or odd nickname', () => {
+    expect(nicknameSchema.safeParse('   ').success).toBe(false);
+    expect(nicknameSchema.safeParse('a'.repeat(21)).success).toBe(false);
+    expect(nicknameSchema.safeParse('<script>').success).toBe(false);
+    expect(nicknameSchema.safeParse('drop;table').success).toBe(false);
+  });
+
+  it('refuses a score the database would refuse', () => {
+    const ok = { difficulty: 'hard', nickname: 'quietfox', timeSeconds: 512, mistakes: 0, hintsUsed: 1 };
+    expect(newOnlineScoreSchema.safeParse(ok).success).toBe(true);
+    expect(newOnlineScoreSchema.safeParse({ ...ok, timeSeconds: 9 }).success).toBe(false);
+    expect(newOnlineScoreSchema.safeParse({ ...ok, timeSeconds: 86_401 }).success).toBe(false);
+    expect(newOnlineScoreSchema.safeParse({ ...ok, hintsUsed: 6 }).success).toBe(false);
+    expect(newOnlineScoreSchema.safeParse({ ...ok, difficulty: 'expert' }).success).toBe(false);
+  });
+
+  it('reads a top-scores row, the rank arriving as a string from bigint', () => {
+    const row = onlineScoreSchema.parse({ rank: '1', nickname: 'ravenink', time_seconds: 362, is_you: false });
+    expect(row.rank).toBe(1);
+    expect(onlineScoreSchema.safeParse({ rank: 1, nickname: 'x', time_seconds: 3 }).success).toBe(false);
   });
 });

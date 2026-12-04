@@ -8,14 +8,17 @@ A classic Sudoku game for the browser. Play it at
 - Wrong entries are counted as mistakes, with the reason — never game over
 - Dark by default, with a light theme; full keyboard play (arrows, 1–9, Delete, N for notes, Ctrl+Z)
 - Plays offline once loaded, and picks up an unfinished game after a reload
-- A leaderboard of your best times on this device (an online one is planned)
+- An online leaderboard under a nickname, no account needed, beside your best times on this
+  device (the online part goes live once its database is set up)
 
 Built by [Tinker Together](https://tinkertogether.studio). It will join Tinker Arcade, a
 home for the studio's games.
 
 ## Running it
 
-Needs Node 26 (`.nvmrc`) and npm.
+Needs Node 26 (`.nvmrc`) and npm. For the online leaderboard, copy `.env.example` to
+`.env.local` and fill in the two public Supabase values (`environment.md`); without them the
+game plays as before and the online board says it couldn't load.
 
 ```bash
 npm ci
@@ -37,7 +40,8 @@ The service worker registers in production builds only.
   - `domain/` — pure logic: the board rules, a bit-mask solver, the generator (clues are
     removed only while the solution stays unique), the game's moves, ranking
   - `schemas/` — zod schemas for the saved game and scores
-  - `data/` — the one place that reads and writes storage
+  - `data/` — the one place that reads and writes storage: the device, and Supabase for the
+    online leaderboard (its table and rules are in `supabase/migrations/`)
   - `stores/` — the game, and the interface state beside it
   - `components/` — the board, number pad, controls and dialogs
 - `src/app/` holds the two pages; `src/components/` the pieces another game could share.

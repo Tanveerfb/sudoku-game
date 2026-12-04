@@ -18,6 +18,10 @@ first (`project-rules.md` §DOCS). Never auto-loaded.
 
 ## Technology
 
+**Replaced 2026-12-04** (the online leaderboard added `@supabase/supabase-js`):
+
+- | Data | device storage through `src/games/sudoku/data/`. Online scores planned on Supabase (no package yet) |
+
 **Replaced 2026-12-04** (`firebase` uninstalled):
 
 - | Data | device storage through `src/games/sudoku/data/`. `firebase` 12 installed, not yet used |

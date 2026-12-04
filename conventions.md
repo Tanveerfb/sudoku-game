@@ -105,11 +105,8 @@ approves, desktop and 390 px.
 
 | Rule | Gap | Tracked as |
 | --- | --- | --- |
-| §RUNTIME (node, web) | No `src/lib/env.ts`, no `.env.example`: there are no variables yet | With the Supabase config (STATUS open items) |
 | §SECURITY | `master` is not protected | Owner: "not now" (2026-12-04). Raised again at the first release |
-| §FORMS (web) | No `error.tsx` | With the online leaderboard, the first code that can fail at a network call |
 | §TESTING | The kit's motion (sheet, slips, press, loading fade) not yet checked on film | Before the owner's review of the kit |
-| §DOCS | No `environment.md` | When the Supabase variables land |
 
 Closed at adoption, 2026-12-04, and kept here only so nobody hunts for them: the move to
 `src/` and kebab-case names; the Node 26 pin; zod schemas at every storage read; the data
@@ -117,7 +114,8 @@ adapter; the store split; Vitest; the lint errors; `gates.yml`; the credential h
 `.secrets/` in `.gitignore`; security headers (in `vercel.json`, since a static export ignores
 `next.config` headers); `components.md`; `data-model.md`. Closed by the kit build,
 2026-12-04: raw palette classes, inline styles and stock shapes (§STYLING, §SHADCN); board
-cells as `div`s without focus or names (§QOL).
+cells as `div`s without focus or names (§QOL). Closed by the online leaderboard, 2026-12-04:
+`src/lib/env.ts` and `.env.example` (§RUNTIME), `error.tsx` (§FORMS), `environment.md` (§DOCS).
 
 Bugs found in the same pass are in `docs/STATUS.md`, not here: they are not divergences.
 
@@ -148,7 +146,7 @@ Bugs found in the same pass are in `docs/STATUS.md`, not here: they are not dive
 | `design-system.md` | [`design-system.md`](./design-system.md) |
 | `components.md` | [`components.md`](./components.md) |
 | `data-model.md` | [`data-model.md`](./data-model.md) |
-| `environment.md` | not yet — written when the Supabase variables land |
+| `environment.md` | [`environment.md`](./environment.md) |
 | `docs/STATUS.md` | [`docs/STATUS.md`](./docs/STATUS.md) — the snapshot only |
 | `docs/log.md` | [`docs/log.md`](./docs/log.md) — the session log |
 | `issues.md` | not kept — open items live in `docs/STATUS.md` |

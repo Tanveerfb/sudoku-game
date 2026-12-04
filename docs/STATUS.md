@@ -8,15 +8,16 @@ checkpoint. History lives in [`docs/log.md`](./log.md).
 ## Start here
 
 **State:** on the fleet standard (v4.1.0) since 2026-12-04. `dev` holds the tidy-up (code in
-`src/games/sudoku/`, Node 26, zod, 54 Vitest tests, the non-visual bugs fixed) and now the
-**built Ink and moss kit**: ink-brush board, ink-rule keys, moss-slab buttons, bottom sheets,
-paper slips, brushed tabs with the confirm before a new game, brushed header, lists and ensō
-empty states, the credit in the footer. Not released: production (`master` @ `137ac27`) is
-still the June build.
-**Next:** the owner's review of the built kit on the `dev` preview (Open item 1).
-**Blocked on:** the studio-manager session, for which Supabase project (the owner handed that
-choice to it; the shared Brainstack project is its recommendation); the owner, for the review
-and `git CPR`.
+`src/games/sudoku/`, Node 26, zod, 58 Vitest tests, the non-visual bugs fixed), the **built
+Ink and moss kit**, and the **online leaderboard built but not live**: Supabase (the shared
+Brainstack project, the manager's call under the owner's delegation), anonymous players,
+nickname at a win, the top ten per difficulty; the migration written, not applied; no keys
+set. Firebase removed. Not released: production (`master` @ `137ac27`) is still the June
+build.
+**Next:** the live steps, each on the owner's go, in order (Open item 3).
+**Blocked on:** the owner — the Brainstack `keepalive` fix, how the shared migration history
+is handled, then turning on anonymous sign-in, applying the migration, setting the keys; and
+his review and `git CPR`.
 **Don't trust:** the kit's motion has not been seen on film; nothing was checked in real
 phone engines (Android emulator, WebKit); generator timings are from Node on the PC.
 **Live:** the owner reviews on his phone; mockups go up as Artifacts. A studio-manager session
@@ -43,20 +44,21 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 
 - **Code** (`dev`): pages in `src/app/` (`page.tsx`, `leaderboard/page.tsx`); the game in
   `src/games/sudoku/` — `domain/` (board, solver, generator, game, leaderboard; all tested),
-  `schemas/`, `data/` (device storage adapter), `stores/` (game, board UI, activity),
-  `components/`. Shared: `src/components/` (the kit: button, sheet, slips, brushed tabs, list,
-  stroke, ensō, empty state; theme), `src/hooks/use-mounted.ts`, `src/lib/` (`cn`,
-  `format-clock`). Registry: `components.md`.
-- **Leaderboard:** device storage, best 5 per difficulty, shown as a best-time card and a
-  brushed list. Online scores planned on Supabase; Firebase removed (package, option, MCP).
+  `schemas/`, `data/` (device storage and the Supabase adapter), `stores/` (game, board UI,
+  activity), `components/`. Shared: `src/components/` (the kit), `src/hooks/use-mounted.ts`,
+  `src/lib/` (`cn`, `format-clock`, `env`, `supabase`). Registry: `components.md`.
+- **Leaderboard:** online top ten per difficulty from `sudoku_top_scores` (shows its error
+  state until the keys and the migration exist), then this device's best 5 as a best-time card
+  and a brushed list. `supabase/migrations/20261204120000_sudoku_scores.sql` holds the table,
+  RLS, checks, hourly cap and the read function (`data-model.md`). `environment.md` lists the
+  two public variables, not set yet.
 - **Generator:** hard puzzles have 22–24 clues; over 100 runs in Node 26, median 115 ms,
   worst 246 ms.
 - **Look:** Ink and moss throughout — tokens in `src/styles/globals.css` (with depth and
   motion tokens added in the build), Inter + Shippori Mincho, dark by default.
 - **Designs (locked, built):** motif mockup `docs/design/motif/`, component kit
   `docs/design/components/`; values, the kit table and what the build had to decide in
-  `design-system.md` and `decisions.md`. Not built: the nickname input and the leaderboard's
-  error state (they wait for the online leaderboard).
+  `design-system.md` and `decisions.md`. Every component is built.
 - **Gates:** `npm test`, `typecheck`, `lint`, `build` pass on Node 26.14;
   `.github/workflows/gates.yml` runs them on every push (green on `023deca`).
 - **Fleet:** `project-rules.md`, `rules/`, `conventions.md` (3 exceptions; the third, canvas
@@ -71,22 +73,35 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 1. **Owner review of `dev`** — the preview link is in the latest commit's Vercel status. Then
    `git CPR` releases it to `master`.
 2. **Branch protection** — owner said "not now"; raise again at that first release.
-3. **Supabase for scores** (owner, 2026-12-04): writes from the browser, limits in the
-   database (decided); which project waits on the manager. Then, each on the owner's go:
-   anonymous sign-in on, `supabase/migrations/` for `sudoku_scores` with its policies and
-   checks, keys into `.env.local` and Vercel by the CLI; `src/lib/env.ts`, `.env.example`,
-   `environment.md`. A `// TODO:` for the arcade link offer on the solved sheet.
+3. **Take the online leaderboard live**, each step on the owner's go, in this order (the
+   manager's conditions, `decisions.md`):
+   1. **Brainstack's `keepalive` policy** fixed first — nothing reads it with a user session,
+      so drop it (exact SQL in the 2026-12-04 log entry); applied from Brainstack's side,
+      never from this repo.
+   2. **The shared migration history** — the CLI refuses `db push` while the other repo's
+      versions are on the database; the owner picks how both repos handle it.
+   3. **Anonymous sign-in on** for the project (Supabase's rate limit left on).
+   4. **Apply `20261204120000_sudoku_scores.sql`** with the CLI, `--dry-run` first; read the
+      policies back.
+   5. **The two public keys** into `.env.local` and Vercel (Production, Preview) by the CLI.
+   6. See it on the `dev` preview: post a time, see it listed with "you".
 4. **Finish checking the kit:** film its motion (sheet, slips, press, loading fade); run it on
    the Android emulator and WebKit; the owner's eye on the derived light-theme lift and scrim.
-5. **The online leaderboard** on Supabase: nickname at a win (the brushed-line input),
-   names and times in the brushed list, `error.tsx` and the ensō error state.
-6. **AI features** — the owner wants some later; `ai-setup` then. Not this round.
+5. **AI features** — the owner wants some later; `ai-setup` then. Not this round.
+6. **`rules/options/credit.md` is missing** though the *Rules* line declares `credit`; a
+   `sync-standards` pass copies it.
 
 ---
 
 ## Verified this checkpoint, by measurement
 
-- Gates, Node 26.14: `vitest run` 54 passed; `tsc --noEmit`, `eslint`, `npm run build` exit 0.
+- Gates, Node 26.14: `vitest run` 58 passed; `tsc --noEmit`, `eslint`, `npm run build` exit 0.
+- The online leaderboard with no keys set, built-in browser at 390 px: the leaderboard shows
+  "Couldn't load the leaderboard" with Try again and the device's best below; the solved sheet
+  shows the nickname field, refuses `<fox>` with its message under the brushed line (turned
+  `wrong`), and a valid name fails to post with "Your time wasn't posted… still saved on this
+  device" and Try again. **Not seen:** a real post, the list with names, "you", the hourly cap —
+  they need the live steps.
 - The built kit in the built-in browser on `npm run dev`, 2026-12-04: desktop (board and
   3×3 pad side by side), 390 px and 360 px (no sideways scroll; cells 37.6 px at 390, keys
   52 px). Seen working: continue sheet (centred on desktop, bottom sheet on a phone; Escape

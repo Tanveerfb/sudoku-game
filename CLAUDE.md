@@ -104,7 +104,7 @@ Verified against `package.json` and `node_modules`, **2026-12-04**.
 | State | zustand 5: `sudoku-store` (the game), `board-ui-store`, `activity-store` |
 | Validation | zod 4 (`src/games/sudoku/schemas/`) |
 | Tests | Vitest 5 (`src/**/*.test.ts`) |
-| Data | device storage through `src/games/sudoku/data/`. Online scores planned on Supabase (no package yet) |
+| Data | through `src/games/sudoku/data/`: device storage, and `@supabase/supabase-js` 2 for the online leaderboard (the shared arcade project; `environment.md`, `supabase/migrations/`) |
 | Offline | `public/sw.js`, registered in production only |
 | Hosting | Vercel; headers in `vercel.json` (static export ignores `next.config` headers) |
 

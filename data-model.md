@@ -35,10 +35,33 @@ A finished game on this device's leaderboard: `difficulty`, `time` (s), `mistake
   (`domain/leaderboard.ts`).
 - Written once per win, by the store, when the game reports `won`.
 
-## Planned — online score (Supabase)
+## Nickname — device storage key `sudoku-nickname`
 
-Decided 2026-12-04, not built: a `sudoku_scores` table, inserted from the browser after an
-anonymous sign-in, keyed to `auth.uid()` so a later Tinker Arcade account keeps the scores,
-with a nickname of 1 to 20 characters. Insert only; no update or delete. Which Supabase
-project is still being decided. Columns and policies are added here when it is built
-(`conventions.md`, the §FORMS/§SECURITY exception).
+The name last posted to the online leaderboard, offered again next time. Parsed with
+`nicknameSchema`; anything else reads as no name.
+
+## Online score — `sudoku_scores` (Supabase, the shared arcade project)
+
+Written 2026-12-04 as `supabase/migrations/20261204120000_sudoku_scores.sql`; **not applied
+yet** (each apply is the owner's go). Zod side: `src/games/sudoku/schemas/online-score.ts`.
+
+| Column | Type | Rule |
+| --- | --- | --- |
+| `id` | bigint identity | |
+| `user_id` | uuid → `auth.users` | defaults to `auth.uid()`; the anonymous player, later the same user upgraded to a Tinker Arcade account; deleting the user deletes their scores |
+| `difficulty` | text | `easy`, `medium` or `hard` |
+| `nickname` | text | 1 to 20 letters, numbers, spaces, `.`, `_`, `-`; no edge spaces |
+| `time_seconds` | integer | 10 to 86 400 |
+| `mistakes` | integer | 0 to 1000 |
+| `hints_used` | integer | 0 to 5 |
+| `created_at` | timestamptz | `now()` |
+
+**Invariants, held by the database:**
+
+- A player inserts only rows for themselves (`user_id = auth.uid()`), and only the five score
+  columns; nobody updates or deletes through the API; `anon` has no table access.
+- At most 10 scores per player an hour (trigger `sudoku_scores_hourly_cap`, hint
+  `sudoku_hourly_cap`).
+- The public board is `sudoku_top_scores(difficulty, limit ≤ 50)`: each player's best time,
+  fastest first, as rank, nickname, time and `is_you` — never a user id.
+- Times come from the browser: an honour-system board.

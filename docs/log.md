@@ -12,6 +12,48 @@ that entry gets `**RETIRED — <what replaced it>, commit <hash>**` as its first
 
 ---
 
+### 2026-12-04 (3rd session, later) — Supabase: Firebase out, the online leaderboard built
+
+Commits `39a26de` (Firebase dropped) and the leaderboard commit after it, on `dev`. Gates,
+Node 26.14: `vitest run` 58 passed (4 new: nickname, posted score, top-scores row); `tsc`,
+`eslint`, `npm run build` exit 0.
+
+**Asked and answered** (each in `decisions.md`): the studio manager recommended; the owner
+answered "ask manager." on the project (the manager then chose Brainstack's shared project,
+`gnzqfztfqfvoggtzried`, under that delegation, with five conditions), "Browser + DB limits"
+on writes, "Remove it now" on Firebase, "Build it" on the leaderboard.
+
+**Read, not changed — Brainstack** (`supabase/migrations/20261119120000_brainstack_init.sql`
+and its app): seven tables select-own-rows only, `anon` revoked, no write policies; every page
+and action checks the owner's user id; the API needs secrets. One loose rule: `keepalive`,
+`for select to authenticated using (true)`. Nothing reads it with a user session
+(`src/lib/data/keepalive.ts` writes with the secret key), so the fix for Brainstack is:
+
+```sql
+-- Brainstack: keepalive is written and read only by the server with the secret key.
+drop policy "signed-in users read the last ping" on public.keepalive;
+revoke all on public.keepalive from authenticated;
+```
+
+**The CLI and a shared history** (v3.2.0 from Brainstack's install; Context7 on
+`supabase/cli`): `db push` fails with "Remote migration versions not found in local
+migrations directory" when the remote holds another repo's versions; `migration fetch
+--remote` pulls them into the local folder.
+
+**Built:** Firebase out (package, option file and import, `no-firebase`, the MCP server); the
+§FORMS/§SECURITY exception restated for Supabase. `@supabase/supabase-js` 2.120;
+`src/lib/env.ts`, `src/lib/supabase.ts`, `.env.example`, `environment.md`;
+`schemas/online-score.ts`; the `OnlineScores` adapter (`data/supabase-scores.ts`: anonymous
+sign-in once, insert, `sudoku_top_scores`, errors written for the player); the nickname kept
+on the device; `BrushedInput`, `PostScoreForm` (with the arcade-link `TODO:`),
+`OnlineBoard` read with `use()` under Suspense and an `ErrorBoundary`, `error.tsx`; the
+migration `20261204120000_sudoku_scores.sql`. Seen in the browser with no keys: the error
+state, the nickname check, a failed post's message.
+
+**Nothing live changed.** No anonymous sign-in, no migration applied, no keys set.
+
+---
+
 ### 2026-12-04 (3rd session) — the kit built
 
 Resumed after a compact; relay matched (`dev` @ `3392930`, clean, hooks live) bar one stale

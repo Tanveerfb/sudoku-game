@@ -280,3 +280,25 @@ the owner:
   *Rules* line), the `firebase` MCP server taken out of `.mcp.json`. The fleet has no
   Supabase option, so Supabase is recorded here and in `conventions.md`, as Brainstack does.
   The §FORMS/§SECURITY exception is restated for Supabase; §FIREBASE leaves it.
+
+## 2026-12-04 — The shared Supabase project (Brainstack's), on the manager's call
+
+**Scores go in Brainstack's Supabase project (`gnzqfztfqfvoggtzried`), as `sudoku_*`
+objects with RLS.** The studio-manager session's decision, made under the owner's delegation
+(asked which project, he answered "ask manager."): one project is the arcade's identity
+(arcade spec goal 5), so a later Tinker Arcade account links to the same user; Brainstack's
+keep-alive already covers it; a second free project would need its own and split accounts.
+Offered instead: a new project for Sudoku alone. Brainstack's repo is read, never edited, from
+here. The manager re-checked the policy audit against Brainstack's init migration.
+
+Its conditions, in order: (1) the `keepalive` policy (`to authenticated using (true)`) is
+fixed in Brainstack, on the owner's choice, **before** anonymous sign-in goes on; the
+migration goes to him as a message; (2) the shared migration history is settled with him
+before the first push — the CLI (v3.2.0, checked 2026-12-04) refuses `db push` with "Remote
+migration versions not found in local migrations directory" while another repo's versions
+are on the database; (3) every Sudoku object is prefixed `sudoku_`, Brainstack's
+`rate_limit_*` is not reused; (4) Supabase's anonymous sign-in rate limit stays on, Turnstile
+is a later mockup item; (5) anonymous sign-in and every migration apply on his go, each time.
+
+Then, on the owner's "Build it": the online leaderboard is built on `dev` with nothing live,
+adding `@supabase/supabase-js`.

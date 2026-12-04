@@ -15,6 +15,8 @@ const STROKES = {
   separator: { viewBox: '0 0 300 4', d: 'M2 2 C80 3 200 1 298 2.5' },
   /** At the foot of a toast. */
   slip: { viewBox: '0 0 200 6', d: 'M2 3 C50 1 120 5 198 2' },
+  /** Under a text field: the line you write on. */
+  line: { viewBox: '0 0 200 6', d: 'M1 3 C50 4 140 2 199 3.5' },
 } as const;
 
 export type BrushStrokeVariant = keyof typeof STROKES;

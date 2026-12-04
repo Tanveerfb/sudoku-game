@@ -19,6 +19,8 @@ Every piece below is drawn for **Ink and moss** from the locked kit (`design-sys
 | Enso | `enso.tsx` | the open moss circle | owner, round 3 B |
 | EmptyState | `empty-state.tsx` | ensō, what is missing, what to do next, an optional action | owner, round 3 B |
 | BrushedList, BrushedListItem, BrushedListSkeleton | `brushed-list.tsx` | one line per entry with a brushed separator (lead, body, end); placeholder rows with rounded ends and a slow fade that stops for reduced motion | owner, round 3 B |
+| BrushedInput | `ui/brushed-input.tsx` | a text field on a brushed line that turns moss on focus; label, help or error with an icon, a count near the limit | owner, round 2 B |
+| ErrorBoundary | `error-boundary.tsx` | catches a failing subtree and shows `fallback(error, reset)`; `resetKey` clears it | infrastructure |
 | ThemeProvider | `theme-provider.tsx` | `next-themes` provider, class strategy | June 2026 build |
 | ThemeToggle | `theme-toggle.tsx` | icon-only light/dark switch, 44 px ghost button, named for screen readers | June 2026 build, restyled |
 | ServiceWorkerRegistration | `service-worker-registration.tsx` | registers `public/sw.js` in production; clears it in dev | June 2026 build |
@@ -38,6 +40,8 @@ sheet); on the leaderboard it switches at once. Button `hint` is the game's alon
 | PlayStatus, PlayActions | `play-actions.tsx` | mistakes and undos left; Erase, Undo, Notes (toggle), Hint, the keyboard line, How to play | locked mockup |
 | ContinueSheet, ConfirmNewGameSheet, SolvedSheet | `game-sheets.tsx` | continue the saved game; ask before losing a game under way; solved, with ripples above | locked mockup, round 2 |
 | RulesSheet | `rules-sheet.tsx` | How to play, as a text button and a sheet | locked kit |
+| PostScoreForm | `post-score-form.tsx` | on the solved sheet: nickname (remembered), Post my time with pending and error states, Skip; a `TODO` marks where the arcade-account link will go | locked mockup, round 2 B |
+| OnlineBoard | `online-board.tsx` | the online top ten for a difficulty: brushed list of name and time (top three moss, your row marked), loading rows, ensō when empty, the error in words with Try again | owner, round 3 B |
 | ActivitySheet | `activity-log.tsx` | this game's messages as a brushed list, newest first; ensō when empty | owner, round 3 B |
 
 ## Pages — `src/app/`
@@ -46,7 +50,5 @@ sheet); on the leaderboard it switches at once. Button `hint` is the game's alon
 | --- | --- | --- |
 | Layout | `layout.tsx` | SiteHeader, the credit footer, Toaster |
 | Game | `page.tsx` | GameControls, SudokuBoard, PlayStatus, NumberPad, PlayActions, the three game sheets |
-| Leaderboard | `leaderboard/page.tsx` | BrushedTabs, the best time with a moss stroke, BrushedList, BrushedListSkeleton, EmptyState |
-
-**Not built yet:** the nickname input (round 2 B · Brushed line) and the leaderboard's error
-state wait for the online leaderboard — nothing uses them until then.
+| Leaderboard | `leaderboard/page.tsx` | BrushedTabs, OnlineBoard, then this device's best time with a moss stroke and a BrushedList |
+| Error | `error.tsx` | the route-level fallback: ensō, what happened, Try again |

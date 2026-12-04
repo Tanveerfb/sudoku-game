@@ -8,11 +8,14 @@ import type { SudokuData } from '@/games/sudoku/data/types';
 import { savedGameSchema, type SavedGame } from '@/games/sudoku/schemas/saved-game';
 import { localScoreSchema, type LocalScore } from '@/games/sudoku/schemas/score';
 import { DIFFICULTIES } from '@/games/sudoku/schemas/difficulty';
+import { nicknameSchema } from '@/games/sudoku/schemas/online-score';
 import { rankByDifficulty } from '@/games/sudoku/domain/leaderboard';
 
 /** Storage keys. Kept from the June 2026 build so saves made then still load. */
 const SAVE_KEY = 'sudoku-save';
 const SCORES_KEY = 'sudoku-leaderboard';
+/** The name last posted to the online leaderboard (added 2026-12). */
+const NICKNAME_KEY = 'sudoku-nickname';
 
 const localScoresSchema = z.array(localScoreSchema);
 
@@ -67,5 +70,13 @@ export const localStorageData: SudokuData = {
       SCORES_KEY,
       DIFFICULTIES.flatMap((d) => ranked[d])
     );
+  },
+
+  loadNickname(): string | null {
+    return read(NICKNAME_KEY, nicknameSchema);
+  },
+
+  saveNickname(nickname) {
+    write(NICKNAME_KEY, nickname);
   },
 };

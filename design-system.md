@@ -142,5 +142,6 @@ everything seen is drawn for this motif (§SHADCN).
 | Lists | Brushed list: one line per entry, faint brushed separators, top three ranks in moss; name and time only on the leaderboard |
 | Empty, loading, error | Ensō for empty; placeholder rows with brush-stroke ends for loading (no spinner; the fade stops for reduced motion); error in words with Try again |
 
-**Built 2026-12-04**, all but the nickname input and the leaderboard's error state, which wait
-for the online leaderboard. The registry of what is built, and where, is `components.md`.
+**Built 2026-12-04**, every component, the nickname input and the leaderboard's error state
+included (with the online leaderboard). The registry of what is built, and where, is
+`components.md`.
