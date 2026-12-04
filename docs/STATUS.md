@@ -48,10 +48,16 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 - **Leaderboard:** device storage, best 5 per difficulty. `firebase` installed, not used yet.
 - **Generator:** hard puzzles have 22–24 clues; over 100 runs in Node 26, median 115 ms,
   worst 246 ms.
-- **Gates:** `npm test`, `typecheck`, `lint`, `build` all pass on Node 26.14;
-  `.github/workflows/gates.yml` runs them on push (first run is this push).
+- **Look:** Ink and moss tokens in `src/styles/globals.css` (incl. `brush`), Inter + Shippori
+  Mincho via `next/font`, dark by default. The components themselves are still the old ones.
+- **Designs (locked, not built):** motif mockup `docs/design/motif/`, component kit
+  `docs/design/components/` (README lists each pick and its canvas); values and the kit table
+  in `design-system.md`.
+- **Gates:** `npm test`, `typecheck`, `lint`, `build` pass on Node 26.14;
+  `.github/workflows/gates.yml` runs them on every push (green on `023deca`).
 - **Fleet:** `project-rules.md`, `rules/`, `conventions.md` (2 exceptions), `decisions.md`,
-  `components.md`, `data-model.md`, credential hook in `.githooks/`, skill copies in `.claude/`.
+  `design-system.md`, `components.md`, `data-model.md`, credential hook in `.githooks/`, skill
+  copies in `.claude/`.
 
 ---
 
@@ -77,15 +83,14 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 
 ## Verified this checkpoint, by measurement
 
-- `npm test` 48 passed; `tsc --noEmit` clean; `eslint .` clean; `npm run build` 3 static
-  routes — Node 26.14, 2026-12-04.
-- In the built-in browser on `npm run dev`, 2026-12-04: the font is Geist; the select reads
-  "Easy"; a wrong number counts a mistake with its reason; a hint survives undo (the undo takes
-  back the wrong number and its mistake, the hinted cell stays, hints 4 left); a win clears
-  the save and adds one leaderboard row; the reload after it starts a fresh game with no
-  dialog; with a save, Escape on "Continue your game?" continues it (timer resumed at 0:08);
-  the leaderboard page lists the row.
-- Hard generation: 100 runs, 22–24 clues, median 115 ms, worst 246 ms (Node 26).
+- Gates at this checkpoint: see the latest `docs/log.md` entry (Node 26.14).
+- Tokens in the built-in browser on `npm run dev`, 2026-12-04: a fresh load gets `html.dark`,
+  body `#121412` / `#e9e6dc`, Inter; the New game button is moss `#8fb07a`; dialog titles in
+  Shippori Mincho; theme-color `#121412`; 390 px has no sideways scroll.
+- Every text-on-colour and boundary pair in `design-system.md` computed by script from the
+  token hexes (text ≥ 5.13:1, boundaries ≥ 3.01:1).
+- Game behaviour (save, undo after a hint, win, continue dialog) seen working in the browser
+  earlier the same day, before the tokens; nothing in the game logic changed since.
 - No credential in the tree or history; the pre-commit hook passed on every commit.
 
 ---
@@ -103,8 +108,10 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 ## Confidence and gaps
 
 The domain is well covered by tests; the store and pages were checked by hand in one desktop
-browser. Not checked: real phone engines, dark mode after the changes, the service worker in a
-production build, the CI run (first one runs on this push).
+browser and at 390 px. Not checked: real phone engines, the light theme on the new tokens,
+the service worker in a production build. The component designs are judged on canvases only;
+nothing of the kit has met real content yet — check the brushed board at 360 px first when
+building it.
 
 ---
 

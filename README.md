@@ -6,7 +6,7 @@ A classic Sudoku game for the browser. Play it at
 - Easy, medium and hard puzzles, each with exactly one solution
 - Notes (pencil marks), hints (5 / 3 / 1 by difficulty) and three undos per game
 - Wrong entries are counted as mistakes, with the reason — never game over
-- Light and dark themes; full keyboard play (arrows, 1–9, Delete, N for notes, Ctrl+Z)
+- Dark by default, with a light theme; full keyboard play (arrows, 1–9, Delete, N for notes, Ctrl+Z)
 - Plays offline once loaded, and picks up an unfinished game after a reload
 - A leaderboard of your best times on this device (an online one is planned)
 

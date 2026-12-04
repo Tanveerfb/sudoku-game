@@ -34,8 +34,8 @@ code** — this version (16.2) differs from training data.
 - **Trello board**: none
 - **Motif**: Japandi — Ink and moss, dark first (`design-system.md`; locked mockup
   `docs/design/motif/`, 2026-12-04). Binding on every visual change
-- **Studio credit**: yes — Tinker Together ("Built by Tinker Together"), placement to be
-  mocked up (§CREDIT)
+- **Studio credit**: yes — Tinker Together ("Built by Tinker Together"), a small muted link
+  in the page footer, as in the locked mockup (§CREDIT); not built yet
 - **Studio showcase**: not now — offered again after the first release
 - **Hours**: logged under their own tag, not billed to Tinker Together
 

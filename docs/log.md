@@ -14,8 +14,13 @@ that entry gets `**RETIRED — <what replaced it>, commit <hash>**` as its first
 
 ### 2026-12-04 (2nd session) — motif: Ink and moss, tokens, the component kit
 
-Commits `25474d6` (motif), `fa6d857` (tokens) and the kit commit after them, on `dev`,
-pushed; preview only.
+Commits `25474d6` (motif), `fa6d857` (tokens), `374b21a` (kit) and this checkpoint's, on
+`dev`, pushed; preview only. Gates at the checkpoint (owner: "git checkpoint first"), Node
+26.14: `vitest run` 48 passed in 4 files; `tsc --noEmit`, `eslint .`, `npm run build` all
+exit 0. Checkpoint fixes: STATUS said CI "runs on this push" (it ran green on `023deca`) and
+listed "the font is Geist" as verified (now Inter; that check moved here as history); the
+`CLAUDE.md` credit line said the placement was still to be mocked up (the locked mockup puts
+it in the footer; old line in `docs/record/root.md`); README says dark by default.
 
 **Component round** (owner: "Start component round"), three rounds on Design canvases, three
 options per component in every state, picks asked one at a time: round 1 board C Ink brush,
