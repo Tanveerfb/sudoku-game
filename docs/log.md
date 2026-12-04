@@ -33,8 +33,10 @@ revoked); then each step on the owner's go, asked one at a time.
   `type: publishable` (the secret never printed), `.env.local` written, `vercel link`, both
   values added for Production and Preview, then pulled back and compared.
 - **Seen working** locally with the real keys: a post as "Test fox" (0:45 on easy), listed
-  with "you"; the negative REST checks in `docs/STATUS.md`. The test row is still on the live
-  board.
+  with "you"; the negative REST checks in `docs/STATUS.md`. Then, on the owner's "Remove it
+  now", the row was deleted (`db query --remote --yes`, matched on nickname, difficulty and
+  time; it was the only row) and the table counted back at 0. The anonymous test player stays
+  in `auth.users`, holding nothing.
 - **For the manager:** Brainstack's leaked-password protection is off (Supabase advisor).
 
 ### 2026-12-04 (3rd session, later) — Supabase: Firebase out, the online leaderboard built

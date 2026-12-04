@@ -50,8 +50,8 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
   best 5 as a best-time card and a brushed list. `supabase/migrations/20261204180000_sudoku_scores.sql`
   (applied 2026-12-04) holds the table, RLS, checks, hourly cap and the read function
   (`data-model.md`); Brainstack's two applied migrations sit beside it, fetched, never edited.
-  `environment.md` lists the two public variables, set. One test row is on the live easy board:
-  "Test fox", 0:45.
+  `environment.md` lists the two public variables, set. The table is empty: the test row was
+  deleted on the owner's go.
 - **Generator:** hard puzzles have 22–24 clues; over 100 runs in Node 26, median 115 ms,
   worst 246 ms.
 - **Look:** Ink and moss throughout — tokens in `src/styles/globals.css` (with depth and
@@ -75,9 +75,8 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 2. **Branch protection** — owner said "not now"; raise again at that first release.
 3. **Online leaderboard: live steps done 2026-12-04**, each on the owner's go (keepalive fix
    in Brainstack `3258c46`; history fetched; anonymous sign-in on; migration applied and read
-   back; keys set). Left: the studio manager's audit; **the "Test fox" test row** — remove it
-   before release, on the owner's go (a write to the live project); the hourly cap, not yet
-   exercised. Every later migration: `migration fetch --remote` first, a version no other repo
+   back; keys set; the test row deleted). Left: the studio manager's audit; the hourly cap, not
+   yet exercised. Every later migration: `migration fetch --remote` first, a version no other repo
    has used.
 4. **Finish checking the kit:** film its motion (sheet, slips, press, loading fade); run it on
    the Android emulator and WebKit; the owner's eye on the derived light-theme lift and scrim.
