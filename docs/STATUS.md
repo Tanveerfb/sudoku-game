@@ -15,9 +15,9 @@ nickname at a win, the top ten per difficulty; the migration written, not applie
 set. Firebase removed. Not released: production (`master` @ `137ac27`) is still the June
 build.
 **Next:** the live steps, each on the owner's go, in order (Open item 3).
-**Blocked on:** the owner — the Brainstack `keepalive` fix, how the shared migration history
-is handled, then turning on anonymous sign-in, applying the migration, setting the keys; and
-his review and `git CPR`.
+**Blocked on:** the Brainstack `keepalive` fix (owner chose to fix it first; it is applied
+from Brainstack's repo, routed through the studio manager); then the owner's go for turning on
+anonymous sign-in, applying the migration, setting the keys; and his review and `git CPR`.
 **Don't trust:** the kit's motion has not been seen on film; nothing was checked in real
 phone engines (Android emulator, WebKit); generator timings are from Node on the PC.
 **Live:** the owner reviews on his phone; mockups go up as Artifacts. A studio-manager session
@@ -75,11 +75,11 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 2. **Branch protection** — owner said "not now"; raise again at that first release.
 3. **Take the online leaderboard live**, each step on the owner's go, in this order (the
    manager's conditions, `decisions.md`):
-   1. **Brainstack's `keepalive` policy** fixed first — nothing reads it with a user session,
-      so drop it (exact SQL in the 2026-12-04 log entry); applied from Brainstack's side,
-      never from this repo.
-   2. **The shared migration history** — the CLI refuses `db push` while the other repo's
-      versions are on the database; the owner picks how both repos handle it.
+   1. **Brainstack's `keepalive` policy** fixed first (owner: "Fix it first") — exact SQL in
+      the 2026-12-04 log entry; applied from Brainstack's repo by its session or the owner,
+      never from here. Handed to the studio manager to route.
+   2. **The shared migration history: settled** (owner: "Fetch before each push") — run
+      `supabase migration fetch --remote` before every push; never edit the fetched copies.
    3. **Anonymous sign-in on** for the project (Supabase's rate limit left on).
    4. **Apply `20261204120000_sudoku_scores.sql`** with the CLI, `--dry-run` first; read the
       policies back.

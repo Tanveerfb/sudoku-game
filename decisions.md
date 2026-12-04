@@ -302,3 +302,16 @@ is a later mockup item; (5) anonymous sign-in and every migration apply on his g
 
 Then, on the owner's "Build it": the online leaderboard is built on `dev` with nothing live,
 adding `@supabase/supabase-js`.
+
+## 2026-12-04 — Keepalive fixed first; each repo fetches the shared history before it pushes
+
+- **Brainstack's `keepalive` policy is fixed before anonymous sign-in goes on** (owner: "Fix
+  it first"). Nothing reads it with a user session, so the fix drops the policy and revokes
+  `authenticated`'s access, as a Brainstack migration applied from Brainstack's repo, by its
+  session or the owner — never from here. Declined: leaving anonymous players able to read
+  the last-ping time.
+- **Shared migration history: fetch before each push** (owner: "Fetch before each push").
+  Before every `supabase db push`, each repo runs `supabase migration fetch --remote`, which
+  copies the other repo's applied migrations into its own `supabase/migrations/`; the copies
+  are never edited. Brainstack's next push needs the same step. Declined: Brainstack's repo
+  pushing every migration until an arcade repo exists.
