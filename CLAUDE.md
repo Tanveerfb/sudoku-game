@@ -55,7 +55,8 @@ Two documents sit above this one:
 
 **Exceptions granted so far:** §STRUCTURE (the game module `src/games/sudoku/`, like
 Brainstack); §FORMS / §SECURITY / §FIREBASE (scores written from the browser under
-Firestore rules, static export kept). Both 2026-12-04, in `conventions.md`.
+Firestore rules, static export kept); §OWNER (locked designs kept as Design-canvas source in
+`docs/design/`, proposed as fleet-standards#52). All 2026-12-04, in `conventions.md`.
 
 ## Working agreement
 

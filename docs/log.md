@@ -20,7 +20,10 @@ Commits `25474d6` (motif), `fa6d857` (tokens), `374b21a` (kit) and this checkpoi
 exit 0. Checkpoint fixes: STATUS said CI "runs on this push" (it ran green on `023deca`) and
 listed "the font is Geist" as verified (now Inter; that check moved here as history); the
 `CLAUDE.md` credit line said the placement was still to be mocked up (the locked mockup puts
-it in the footer; old line in `docs/record/root.md`); README says dark by default.
+it in the footer; old line in `docs/record/root.md`); README says dark by default. At the
+pause the owner chose to file a proposal (canvas source as the locked record):
+https://github.com/Tanveerfb/fleet-standards/issues/52, recorded as an interim exception in
+`conventions.md`; then "Compact, then continue".
 
 **Component round** (owner: "Start component round"), three rounds on Design canvases, three
 options per component in every state, picks asked one at a time: round 1 board C Ink brush,

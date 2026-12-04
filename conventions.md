@@ -77,6 +77,23 @@ maximum length in its zod schema; the rules being validated, deployed only on th
 and read back (§FIREBASE). The leaderboard is not content for crawlers, which is the reason
 §FIREBASE's rule exists.
 
+### §OWNER, §STRUCTURE (web), §SHADCN — locked designs as canvas source. **Exception granted 2026-12-04.**
+
+The standard moves a locked mockup to one static `docs/design/<name>.html`, drafted in a
+gitignored `public/_mockups/`.
+
+Sudoku's mockups are made on Design-canvas Artifacts (the owner reviews on his phone), and a
+locked one is kept as the canvas's source in `docs/design/<name>/` — `motif/`,
+`components/round-1/` to `round-3/` — with a README naming each pick and linking the live
+canvas.
+
+It stays that way because the canvas is the form the owner approved, and a static copy would
+be a second version to keep in step. Proposed to the standard:
+https://github.com/Tanveerfb/fleet-standards/issues/52; retired when that merges.
+
+Not covered: the mockup rule itself — every visual change still starts as a mockup the owner
+approves, desktop and 390 px.
+
 ---
 
 ## Open against the fleet rules — not yet decided

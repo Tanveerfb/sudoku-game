@@ -207,6 +207,14 @@ switching instantly, as before.
 One token added for it: `brush` (`#8b9683` dark, `#6f6a5a` light) for the brushed strokes —
 5.50:1 on a dark cell, 5.18:1 on a light one, above the 3:1 a boundary needs.
 
-The ripples stay for the solved moment (locked mockup); empty states use the ensō. Geist Mono stays for the timer and
+The ripples stay for the solved moment (locked mockup); empty states use the ensō.
+
+## 2026-12-04 — Locked designs kept as canvas source; proposed to the fleet
+
+**Locked mockups stay as Design-canvas source in `docs/design/<name>/` with a README of
+picks**, not one static `docs/design/<name>.html` as §OWNER says. The owner reviews on his
+phone, and canvases showed every option and state side by side. At the checkpoint he chose to
+send it to the standard: https://github.com/Tanveerfb/fleet-standards/issues/52. Until that
+merges, this is the exception recorded in `conventions.md`. Geist Mono stays for the timer and
 rules table until the component round. The unused shadcn sidebar and chart variables were
 removed.
