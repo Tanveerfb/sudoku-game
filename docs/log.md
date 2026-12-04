@@ -37,6 +37,10 @@ revoked); then each step on the owner's go, asked one at a time.
   now", the row was deleted (`db query --remote --yes`, matched on nickname, difficulty and
   time; it was the only row) and the table counted back at 0. The anonymous test player stays
   in `auth.users`, holding nothing.
+- **Manager's audit passed** (CI green, no secrets) with one finding: the fetched Brainstack
+  migrations were committed to this public repo in `210743f`. On the owner's "Untrack it from
+  now": `git rm --cached` on both, kept on disk, `.gitignore` tracks only `*_sudoku_*.sql`;
+  `db push --dry-run` still up to date. History not rewritten.
 - **For the manager:** Brainstack's leaked-password protection is off (Supabase advisor).
 
 ### 2026-12-04 (3rd session, later) — Supabase: Firebase out, the online leaderboard built

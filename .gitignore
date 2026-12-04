@@ -47,6 +47,11 @@ public/_mockups/
 # supabase CLI link state
 supabase/.temp/
 
+# the shared project's history: other repos' migrations, copied in by
+# `supabase migration fetch --remote`, stay on disk and out of this public repo
+supabase/migrations/*
+!supabase/migrations/*_sudoku_*.sql
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

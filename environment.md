@@ -41,5 +41,6 @@ anything reaches the screen.
   v3.2.0), with `--workdir E:\Projects\sudoku-game`. This repo is linked
   (`supabase/.temp/`, gitignored). Remote commands need `--remote`; read-only queries need
   `--read-only` (`db query`), or the CLI refuses in agent mode. Before every `db push`, run
-  `migration fetch --remote` (`decisions.md`).
+  `migration fetch --remote` (`decisions.md`). Other repos' migrations it fetches stay on
+  disk, gitignored; only `*_sudoku_*.sql` is tracked. A fresh clone has none: fetch first.
 - The Vercel CLI, signed in; this repo is linked (`.vercel/`, gitignored).

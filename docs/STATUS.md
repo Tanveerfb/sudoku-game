@@ -49,7 +49,8 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 - **Leaderboard:** online top ten per difficulty from `sudoku_top_scores`, then this device's
   best 5 as a best-time card and a brushed list. `supabase/migrations/20261204180000_sudoku_scores.sql`
   (applied 2026-12-04) holds the table, RLS, checks, hourly cap and the read function
-  (`data-model.md`); Brainstack's two applied migrations sit beside it, fetched, never edited.
+  (`data-model.md`); Brainstack's two applied migrations sit beside it on disk, fetched, never
+  edited, and untracked (gitignored: this repo is public).
   `environment.md` lists the two public variables, set. The table is empty: the test row was
   deleted on the owner's go.
 - **Generator:** hard puzzles have 22–24 clues; over 100 runs in Node 26, median 115 ms,
@@ -76,8 +77,8 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 3. **Online leaderboard: live steps done 2026-12-04**, each on the owner's go (keepalive fix
    in Brainstack `3258c46`; history fetched; anonymous sign-in on; migration applied and read
    back; keys set; the test row deleted). Left: the studio manager's audit; the hourly cap, not
-   yet exercised. Every later migration: `migration fetch --remote` first, a version no other repo
-   has used.
+   yet exercised. Every later migration: `migration fetch --remote` first (the copies stay
+   local and untracked), a version no other repo has used, and `_sudoku_` in its name.
 4. **Finish checking the kit:** film its motion (sheet, slips, press, loading fade); run it on
    the Android emulator and WebKit; the owner's eye on the derived light-theme lift and scrim.
 5. **AI features** — the owner wants some later; `ai-setup` then. Not this round.

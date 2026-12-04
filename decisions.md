@@ -330,3 +330,13 @@ so with that version already in the shared history `db push` would treat Sudoku'
 and never create the table. Sudoku's was not applied anywhere, so it was renamed (`git mv`)
 to a later version. In a shared project, pick a version no other repo has used: check the
 remote history (`migration list`) before naming a new one.
+
+## 2026-12-04 — Other repos' migrations stay local and untracked
+
+The owner, through the studio manager after its audit: "Untrack it from now". `migration fetch
+--remote` had put Brainstack's private schema (its init and keepalive migrations, 342 lines)
+into this **public** repo in `210743f`. Both files were untracked with `git rm --cached` and
+kept on disk, so `db push` still sees the whole shared history (dry run: up to date).
+`.gitignore` now ignores `supabase/migrations/*` except `*_sudoku_*.sql`, so later fetches
+stay local. **Every Sudoku migration's name carries `_sudoku_`**, or git ignores it. What is
+already in history stays: no rewrite, the owner chose "from now on".
