@@ -28,7 +28,9 @@ service worker until a hard reload.
 > an fnm error — use absolute paths, or PowerShell after `fnm env --shell powershell |
 > Out-String | Invoke-Expression`. Vitest prints nothing through the PowerShell tool; run it
 > from Git Bash with Node 26 first on `PATH`. The live site's old service worker serves the
-> June build first: hard-reload or clear site data before judging a deploy.
+> June build first: hard-reload or clear site data before judging a deploy. The built-in
+> browser pane cannot register the service worker: check offline behaviour in Playwright or a
+> real browser.
 
 ---
 
@@ -74,8 +76,8 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 
 ## Open items
 
-1. **Check production after the release** — a hard reload of the live site, a post, the
-   leaderboard (the old service worker serves the June build first).
+1. **A real post on production** — the live site was checked after the release (below), but
+   no time was posted there; the first player's post is the proof.
 2. **Release method: settled** — `git CPR` fast-forwards `master` to `dev`; `master` is
    protected (no force pushes, no deletion).
 3. **Online leaderboard: live since 2026-12-04**, each step on the owner's go, audited by the
@@ -89,6 +91,12 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 
 ## Verified this checkpoint, by measurement
 
+- **Production after the release** (`master` @ `bc791b4`, Vercel Ready, `gates` green on
+  `master`): with the old worker cleared, the leaderboard shows the new build and the online
+  board's empty state (Supabase reached; no error); a June-build device score carried over. In
+  Playwright's Chromium the new worker registers, activates and controls the page. In the
+  built-in browser pane registration fails ("An unknown error occurred when fetching the
+  script") while a plain fetch of `/sw.js` answers 200: the pane's limit, not the site's.
 - Gates, Node 26.14, at the release checkpoint: `vitest run` 58 passed; `tsc --noEmit`,
   `eslint`, `npm run build` exit 0.
 - **The online leaderboard, live**, local `npm run dev` with the real keys: a win posted "Test
