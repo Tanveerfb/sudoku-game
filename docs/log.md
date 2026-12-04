@@ -12,6 +12,40 @@ that entry gets `**RETIRED — <what replaced it>, commit <hash>**` as its first
 
 ---
 
+### 2026-12-04 (3rd session) — the kit built
+
+Resumed after a compact; relay matched (`dev` @ `3392930`, clean, hooks live) bar one stale
+line (STATUS said 2 exceptions, there are 3), fixed. Owner: "continue" → built the locked kit
+(Open item 4). Gates, Node 26.14: `vitest run` 54 passed (48 + 6 new: hinted cells,
+`hasProgress`); `tsc`, `eslint`, `npm run build` exit 0.
+
+**Built:** `ui/button.tsx` restyled to the Moss slab family; `ui/sheet.tsx` on Base UI Drawer
+(bottom sheet, swipe down, centred from `sm`); `ui/sonner.tsx` as paper slips (`showSlip`);
+`brushed-tabs.tsx` on Base UI RadioGroup; `brush-stroke.tsx`, `enso.tsx`, `empty-state.tsx`,
+`brushed-list.tsx`; the board as labelled buttons with one tab stop, the brush drawing over
+it, the ensō, hint dot, wavy wrong number and dashed focus; ink-rule keys; `game-controls`,
+`play-actions`, `game-sheets` (continue, confirm new game, solved with ripples),
+`rules-sheet` (renamed from `rules-modal` with `git mv`), `activity-log` as a sheet,
+`site-header`; footer credit; leaderboard as best card plus brushed list. Removed the stock
+`dialog`, `card`, `badge`, `select` and Geist Mono. Domain: `hinted` on the game and the save,
+`hasProgress`, `isHinted`; the store sends a hint slip. Tokens added: `shadow-board`,
+`shadow-lift`, `scrim`, `ease-sheet`, `animate-fade-slow`, breakpoint `pad`. What the build
+had to decide is in `decisions.md`.
+
+**Seen in the built-in browser** at desktop, 390 and 360 px: the list in STATUS. One bug found
+and fixed there: a brush stroke positioned with `left`/`right` kept the SVG's own width (75 px
+under a 44 px icon) — an `<svg>` is a replaced element, so `BrushStroke` now wraps it in a
+span that takes the box.
+
+**Mid-build, the owner:** "we are going to use supabase actually for scores. drop firebase.
+ask your manager session about it." Asked the studio-manager session (project, setup, write
+path, when Firebase leaves); recorded in `decisions.md`; nothing backend-side changed.
+
+**The mistake worth keeping.** `left-2 right-2` on an `<svg>` does not stretch it: replaced
+elements keep their intrinsic width. Give a box-filling SVG a wrapper.
+
+---
+
 ### 2026-12-04 (2nd session) — motif: Ink and moss, tokens, the component kit
 
 Commits `25474d6` (motif), `fa6d857` (tokens), `374b21a` (kit) and this checkpoint's, on

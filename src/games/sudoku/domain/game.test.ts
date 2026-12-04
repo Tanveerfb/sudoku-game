@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   clearCell,
+  hasProgress,
+  isHinted,
   MAX_UNDO,
   placeNumber,
   resumeGame,
@@ -27,6 +29,7 @@ function fixtureGame(overrides: Partial<Game> = {}): Game {
     timer: 0,
     hintsRemaining: 5,
     hintsUsed: 0,
+    hinted: [],
     history: [],
     undosRemaining: MAX_UNDO,
     ...overrides,
@@ -183,5 +186,48 @@ describe('clock and saving', () => {
     expect(resumed.history).toEqual([]);
     expect(resumed.undosRemaining).toBe(MAX_UNDO);
     expect(resumed.status).toBe('playing');
+  });
+
+  it('keeps the hinted cells through a save', () => {
+    const { game, cell } = takeHint(fixtureGame(), seeded(3));
+    const resumed = resumeGame(toSavedGame(game));
+    expect(cell).not.toBeNull();
+    expect(isHinted(resumed, cell!)).toBe(true);
+  });
+});
+
+describe('hinted cells', () => {
+  it('marks the cell a hint filled, and keeps it marked after an undo', () => {
+    const placed = placeNumber(fixtureGame(), EMPTY, 4).game;
+    const { game, cell } = takeHint(placed, seeded(5));
+    expect(isHinted(game, cell!)).toBe(true);
+    const undone = undoMove(game)!.game;
+    expect(isHinted(undone, cell!)).toBe(true);
+  });
+
+  it('marks nothing else', () => {
+    const { game } = takeHint(fixtureGame(), seeded(5));
+    expect(game.hinted).toHaveLength(1);
+    expect(isHinted(game, CLUE)).toBe(false);
+  });
+});
+
+describe('hasProgress', () => {
+  it('is false for a fresh board', () => {
+    expect(hasProgress(fixtureGame())).toBe(false);
+  });
+
+  it('is true after a number, a note, a mistake or a hint', () => {
+    expect(hasProgress(placeNumber(fixtureGame(), EMPTY, 4).game)).toBe(true);
+    expect(hasProgress(toggleNote(fixtureGame(), EMPTY, 7))).toBe(true);
+    expect(hasProgress(placeNumber(fixtureGame(), EMPTY, 9).game)).toBe(true);
+    expect(hasProgress(takeHint(fixtureGame(), seeded(1)).game)).toBe(true);
+  });
+
+  it('is false for a finished game', () => {
+    const { game, last } = oneLeft();
+    const won = placeNumber(game, last, SOLVED[last[0]][last[1]]).game;
+    expect(won.status).toBe('won');
+    expect(hasProgress(won)).toBe(false);
   });
 });

@@ -9,6 +9,7 @@ import {
   toggleNote,
   toSavedGame,
   undoMove,
+  type Cell,
   type Game,
   type GameEvent,
 } from '@/games/sudoku/domain/game';
@@ -51,16 +52,24 @@ function persist(game: Game): void {
   sudokuData.clearSavedGame();
 }
 
+/** What the player is told after a move: the game's own events, plus the hint the store took. */
+type Announcement = GameEvent | { type: 'hint'; cell: Cell; value: number };
+
 /** Tells the player, and records a win on the device's leaderboard. */
-function announce(game: Game, event: GameEvent | null): void {
+function announce(game: Game, event: Announcement | null): void {
   if (!event) return;
   const notify = useActivityStore.getState().notify;
   if (event.type === 'mistake') {
+    notify('mistake', event.reason, game.timer, `${plural(event.mistakes, 'mistake')} so far.`);
+    return;
+  }
+  if (event.type === 'hint') {
+    const [row, col] = event.cell;
     notify(
-      'error',
-      event.reason,
+      'hint',
+      `Hint: row ${row + 1}, column ${col + 1} is ${event.value}.`,
       game.timer,
-      `${event.mistakes} mistake${event.mistakes !== 1 ? 's' : ''} so far.`
+      `${plural(game.hintsRemaining, 'hint')} left.`
     );
     return;
   }
@@ -72,17 +81,22 @@ function announce(game: Game, event: GameEvent | null): void {
     date: new Date().toISOString(),
   });
   notify(
-    'success',
-    'Puzzle solved!',
+    'solved',
+    'Puzzle solved.',
     game.timer,
-    `${formatClock(event.time)} · ${event.mistakes} mistake${event.mistakes !== 1 ? 's' : ''}`
+    `${formatClock(event.time)} · ${plural(event.mistakes, 'mistake')} · ${plural(event.hintsUsed, 'hint')}`
   );
+}
+
+/** "1 hint", "2 hints". */
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
 }
 
 /** The game being played. Interface state (selection, note mode, the log) lives in its own stores. */
 export const useSudokuStore = create<SudokuState>((set, get) => {
   /** Applies a move if the game is on and not paused, then saves and announces it. */
-  const play = (move: (game: Game) => { game: Game; event: GameEvent | null }) => {
+  const play = (move: (game: Game) => { game: Game; event: Announcement | null }) => {
     const { game, isPaused } = get();
     if (!game || game.status !== 'playing' || isPaused) return;
     const result = move(game);
@@ -139,7 +153,14 @@ export const useSudokuStore = create<SudokuState>((set, get) => {
       play((game) => ({ game: clearCell(game, selected), event: null }));
     },
 
-    hint: () => play((game) => takeHint(game)),
+    hint: () =>
+      play((game) => {
+        const { game: next, event, cell } = takeHint(game);
+        // The solve, when the hint finishes the board, is the bigger news.
+        if (event || !cell) return { game: next, event };
+        useBoardUiStore.getState().select(cell);
+        return { game: next, event: { type: 'hint', cell, value: next.board[cell[0]][cell[1]] } };
+      }),
 
     undo: () =>
       play((game) => {

@@ -51,6 +51,8 @@ export interface Game {
   timer: number;
   hintsRemaining: number;
   hintsUsed: number;
+  /** Cells filled by a hint, in the order taken; the board marks them. */
+  hinted: Cell[];
   /** Most recent last; at most MAX_UNDO entries. */
   history: Snapshot[];
   undosRemaining: number;
@@ -80,9 +82,31 @@ export function newGame(difficulty: Difficulty, random: () => number = Math.rand
     timer: 0,
     hintsRemaining: HINTS_BY_DIFFICULTY[difficulty],
     hintsUsed: 0,
+    hinted: [],
     history: [],
     undosRemaining: MAX_UNDO,
   };
+}
+
+/**
+ * True once the player has done anything on this board — a number, a note or a hint — so
+ * leaving it loses something. A finished game has nothing left to lose.
+ */
+export function hasProgress(game: Game): boolean {
+  if (game.status !== 'playing') return false;
+  if (game.mistakes > 0 || game.hintsUsed > 0) return true;
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      if (game.board[r][c] !== game.puzzle[r][c]) return true;
+      if (game.notes[r][c].some(Boolean)) return true;
+    }
+  }
+  return false;
+}
+
+/** True if a hint filled this cell. */
+export function isHinted(game: Game, [row, col]: Cell): boolean {
+  return game.hinted.some(([r, c]) => r === row && c === col);
 }
 
 /** A game continued from the device's save. Undos start fresh; the history is not saved. */
@@ -91,6 +115,7 @@ export function resumeGame(saved: SavedGame): Game {
     ...saved,
     board: cloneBoard(saved.board),
     notes: cloneNotes(saved.notes),
+    hinted: saved.hinted.map(([r, c]) => [r, c] as const),
     status: isBoardComplete(saved.board, saved.solution) ? 'won' : 'playing',
     history: [],
     undosRemaining: MAX_UNDO,
@@ -109,6 +134,7 @@ export function toSavedGame(game: Game): SavedGame {
     timer: game.timer,
     hintsRemaining: game.hintsRemaining,
     hintsUsed: game.hintsUsed,
+    hinted: game.hinted.map(([r, c]) => [r, c]),
   };
 }
 
@@ -242,6 +268,7 @@ export function takeHint(
     history,
     hintsRemaining: game.hintsRemaining - 1,
     hintsUsed: game.hintsUsed + 1,
+    hinted: [...game.hinted, [row, col]],
     status: won ? 'won' : 'playing',
   };
   return { game: next, event: won ? wonEvent(next) : null, cell: [row, col] };

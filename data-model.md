@@ -16,6 +16,7 @@ The game in progress, so a reload can continue it. One per device.
 | `notes` | 9×9×10 pencil marks (index 0 unused) |
 | `difficulty` | `easy` · `medium` · `hard` |
 | `mistakes`, `timer` (s), `hintsRemaining`, `hintsUsed` | counters; `hintsUsed` added 2026-12, defaults to 0 |
+| `hinted` | the cells a hint filled, as `[row, column]` pairs (0–8); the board marks them. Added 2026-12, defaults to `[]`. A hint is permanent, so undo never removes an entry |
 
 Invariants:
 

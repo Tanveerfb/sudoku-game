@@ -218,3 +218,37 @@ send it to the standard: https://github.com/Tanveerfb/fleet-standards/issues/52.
 merges, this is the exception recorded in `conventions.md`. Geist Mono stays for the timer and
 rules table until the component round. The unused shadcn sidebar and chart variables were
 removed.
+
+## 2026-12-04 — Scores go on Supabase, not Firebase (reverses "The leaderboard goes online with Firebase")
+
+**The owner, mid-build: "we are going to use supabase actually for scores. drop firebase."**
+The Firebase project was never created, so nothing is live to remove. Which Supabase project,
+who sets it up, how scores are written (the static export has no server) and when the
+`firebase` package and the Firebase option leave the repo are asked of the studio-manager
+session; until it answers, nothing backend-side changes. The entry "Scores are written from
+the browser, under Firestore rules" and its exception in `conventions.md` fall with it, to be
+replaced once the Supabase shape is decided.
+
+## 2026-12-04 — The kit is built; what the build had to decide
+
+**The locked kit is in the app** (owner: "continue" after the checkpoint, which pointed at
+building it). Choices the designs left open, made in the build — each the smallest that fits:
+
+- **Hinted cells are remembered.** The board's hint dot needs to know which cells a hint
+  filled, so the game keeps `hinted` (saved with the game, `[]` for older saves) and a hint
+  now sends its own slip ("Hint: row 3, column 7 is 5.", as the toast round showed).
+- **"A move" for the confirm sheet** is any number, note, mistake or hint (`hasProgress`); a
+  fresh or finished game switches at once.
+- **How to play** stays, as a text button under the controls; the locked mockup had dropped
+  the old Rules button without saying where it went.
+- **The solved sheet has no nickname form yet**: posting needs the online leaderboard. Its
+  main action is Play again, with the other levels as text buttons.
+- **The device leaderboard** shows the best time as the round-3 best card (time, moss stroke,
+  mistakes · hints · date) and the rest as a brushed list of rank, date and time — the
+  round's "name and time only" list, with the date where a device score has no name.
+- **Light-theme lift and scrim** were not mocked (the dialog round was dark only); derived
+  quieter values are in `design-system.md`, flagged for the owner.
+- **Motion** kept to the drawer's own curve over 300 ms and a 1 px press, off under reduced
+  motion; not yet seen on film.
+- The stock `dialog`, `card`, `badge` and `select` were removed (nothing uses them), and
+  Geist Mono with them.

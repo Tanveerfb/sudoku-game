@@ -3,27 +3,23 @@
 import { useTheme } from 'next-themes';
 import { Sun, Moon } from 'lucide-react';
 import { useMounted } from '@/hooks/use-mounted';
+import { Button } from '@/components/ui/button';
 
+/** The light/dark switch: a sun in dark, a moon in light; icon only, named for screen readers. */
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  // Theme is unknown until mounted on the client; render a stable placeholder
-  // first to avoid a hydration mismatch.
+  // The theme is unknown until mounted; render the dark default's icon first so markup matches.
   const mounted = useMounted();
-
-  const isDark = resolvedTheme === 'dark';
+  const isDark = !mounted || resolvedTheme === 'dark';
 
   return (
-    <button
+    <Button
+      variant="ghost"
+      size="icon"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
-      aria-label="Toggle dark mode"
-      title="Toggle dark mode"
-      className="flex items-center justify-center w-8 h-8 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors dark:text-gray-400 dark:hover:text-gray-100 dark:hover:bg-gray-800"
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
-      {mounted ? (
-        isDark ? <Sun size={17} /> : <Moon size={17} />
-      ) : (
-        <Moon size={17} />
-      )}
-    </button>
+      {isDark ? <Sun aria-hidden="true" className="size-4.5" /> : <Moon aria-hidden="true" className="size-4.5" />}
+    </Button>
   );
 }

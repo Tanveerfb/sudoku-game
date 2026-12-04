@@ -6,16 +6,12 @@ import { useBoardUiStore } from '@/games/sudoku/stores/board-ui-store';
 import { SudokuBoard } from '@/games/sudoku/components/sudoku-board';
 import { NumberPad } from '@/games/sudoku/components/number-pad';
 import { GameControls } from '@/games/sudoku/components/game-controls';
-import { DIFFICULTIES } from '@/games/sudoku/schemas/difficulty';
+import { PlayActions, PlayStatus } from '@/games/sudoku/components/play-actions';
+import { ConfirmNewGameSheet, ContinueSheet, SolvedSheet } from '@/games/sudoku/components/game-sheets';
+import { hasProgress } from '@/games/sudoku/domain/game';
+import { difficultySchema, type Difficulty } from '@/games/sudoku/schemas/difficulty';
+import { sudokuData } from '@/games/sudoku/data';
 import { useMounted } from '@/hooks/use-mounted';
-import { formatClock as formatTime } from '@/lib/format-clock';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
 const ARROWS: Record<string, [number, number]> = {
@@ -24,6 +20,12 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [0, -1],
   ArrowRight: [0, 1],
 };
+
+/** `/?difficulty=hard` (the leaderboard's empty state links here) picks the first game's level. */
+function requestedDifficulty(): Difficulty | null {
+  const parsed = difficultySchema.safeParse(new URLSearchParams(window.location.search).get('difficulty'));
+  return parsed.success ? parsed.data : null;
+}
 
 export default function Home() {
   const game = useSudokuStore((s) => s.game);
@@ -34,14 +36,24 @@ export default function Home() {
   // The device's unfinished game, read once after hydration so server and client markup match.
   const mounted = useMounted();
   const saved = useMemo(() => (mounted ? findSavedGame() : null), [mounted, findSavedGame]);
-  const showContinueDialog = mounted && saved !== null && game === null;
+  const showContinue = mounted && saved !== null && game === null;
 
-  // No saved game: start an easy one.
+  // No saved game: start one, at the level the link asked for or easy.
   useEffect(() => {
-    if (mounted && saved === null && useSudokuStore.getState().game === null) start('easy');
+    if (mounted && saved === null && useSudokuStore.getState().game === null) {
+      start(requestedDifficulty() ?? 'easy');
+    }
   }, [mounted, saved, start]);
 
   const status = game?.status;
+
+  // A new game mid-puzzle asks first; a fresh or finished one switches at once.
+  const [pendingStart, setPendingStart] = useState<Difficulty | null>(null);
+  const requestStart = (d: Difficulty) => {
+    const current = useSudokuStore.getState().game;
+    if (current && hasProgress(current)) setPendingStart(d);
+    else start(d);
+  };
 
   // Timer tick
   useEffect(() => {
@@ -63,10 +75,13 @@ export default function Home() {
     };
   }, [pause, resume]);
 
-  // Keyboard support
+  // Keyboard play
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (status !== 'playing' || isPaused) return;
+      // Leave typing and open sheets alone.
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, [role="dialog"]')) return;
 
       if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
         e.preventDefault();
@@ -100,114 +115,66 @@ export default function Home() {
   }, [status, isPaused, enter, erase, undo]);
 
   const isWon = status === 'won';
-  const difficulty = game?.difficulty ?? 'easy';
-  const [winDismissed, setWinDismissed] = useState<object | null>(null);
+  const [solvedDismissed, setSolvedDismissed] = useState<object | null>(null);
+  const isBest = useMemo(() => {
+    if (!isWon || !game) return false;
+    const times = sudokuData
+      .listLocalScores()
+      .filter((s) => s.difficulty === game.difficulty)
+      .map((s) => s.time);
+    return times.length > 0 && game.timer <= Math.min(...times);
+  }, [isWon, game]);
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-start py-4 px-4 bg-ground">
-      <div className="flex flex-col items-center gap-3 w-full" style={{ maxWidth: 'min(90vw, 450px)' }}>
-        {/* Controls */}
-        <GameControls />
-
-        {/* Board wrapper — shows pause overlay when paused */}
-        <div className="relative shadow-md rounded-sm">
+    <main className="mx-auto box-border flex w-full max-w-5xl flex-1 flex-wrap items-start justify-center gap-7 px-4 pt-3 pb-7">
+      <section aria-label="Board" className="flex max-w-xl grow basis-85 flex-col gap-2.5">
+        <GameControls onRequestStart={requestStart} />
+        <div className="relative">
           <SudokuBoard />
           {isPaused && status === 'playing' && (
-            <div
-              className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 border-2 border-gray-800 dark:bg-gray-950/90 dark:border-gray-400"
-              style={{ backdropFilter: 'blur(2px)' }}
-            >
-              <span className="text-2xl font-bold text-gray-900 mb-3 dark:text-gray-100">Paused</span>
-              <Button onClick={resume} variant="default">
-                Resume
-              </Button>
+            <div className="absolute inset-2.5 flex flex-col items-center justify-center gap-3 bg-ground/90 backdrop-blur-xs">
+              <span className="font-display text-3xl font-bold">Paused</span>
+              <Button onClick={resume}>Resume</Button>
             </div>
           )}
         </div>
+      </section>
 
-        {/* Number Pad */}
+      <section aria-label="Controls" className="flex max-w-xl grow basis-70 flex-col gap-3.5 pad:pt-14">
+        <PlayStatus />
         <NumberPad />
+        <PlayActions />
+      </section>
 
-        {/* Hint text */}
-        <p className="text-xs text-gray-400 text-center dark:text-gray-500">
-          Arrow keys to move &bull; 1–9 to enter &bull; Delete to erase &bull; N for notes &bull; Ctrl+Z to undo
-        </p>
-      </div>
-
-      {/* Continue Game Dialog — closing it continues the game, the same as Continue */}
-      <Dialog
-        open={showContinueDialog}
-        onOpenChange={(open) => {
-          if (!open) continueSaved();
+      <ContinueSheet
+        open={showContinue}
+        difficulty={saved?.difficulty ?? 'easy'}
+        timer={saved?.timer ?? 0}
+        onContinue={continueSaved}
+        onStart={start}
+      />
+      <ConfirmNewGameSheet
+        pending={pendingStart}
+        onConfirm={(d) => {
+          setPendingStart(null);
+          start(d);
         }}
-      >
-        <DialogContent className="sm:max-w-sm shadow-none border-2 border-gray-200 dark:border-gray-700">
-          <DialogHeader>
-            <DialogTitle className="text-xl">Continue your game?</DialogTitle>
-            <DialogDescription className="text-sm">
-              You have a saved{' '}
-              <span className="font-semibold capitalize text-foreground">{saved?.difficulty}</span>{' '}
-              game at{' '}
-              <span className="font-semibold text-foreground">{formatTime(saved?.timer ?? 0)}</span>.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-2 mt-2">
-            <Button onClick={continueSaved} className="w-full">
-              Continue
-            </Button>
-            <div className="flex gap-2">
-              {DIFFICULTIES.map((d) => (
-                <Button
-                  key={d}
-                  variant="outline"
-                  className="flex-1 capitalize shadow-none"
-                  onClick={() => start(d)}
-                >
-                  {d}
-                </Button>
-              ))}
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Win Dialog */}
-      <Dialog
-        open={isWon && winDismissed !== game}
-        onOpenChange={(open) => {
-          if (!open) setWinDismissed(game);
-        }}
-      >
-        <DialogContent className="sm:max-w-sm shadow-none border-2 border-gray-200 dark:border-gray-700">
-          <DialogHeader>
-            <DialogTitle className="text-2xl text-center">You Won!</DialogTitle>
-            <DialogDescription className="text-base text-center">
-              Puzzle solved in{' '}
-              <span className="font-semibold text-foreground">{formatTime(game?.timer ?? 0)}</span>{' '}
-              with{' '}
-              <span className="font-semibold text-foreground">{game?.mistakes ?? 0}</span>{' '}
-              mistake{game?.mistakes !== 1 ? 's' : ''}.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-2 mt-2">
-            <Button onClick={() => start(difficulty)} className="w-full">
-              Play Again ({difficulty})
-            </Button>
-            <div className="flex gap-2">
-              {DIFFICULTIES.filter((d) => d !== difficulty).map((d) => (
-                <Button
-                  key={d}
-                  variant="outline"
-                  className="flex-1 capitalize shadow-none"
-                  onClick={() => start(d)}
-                >
-                  {d}
-                </Button>
-              ))}
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+        onCancel={() => setPendingStart(null)}
+      />
+      {game && (
+        <SolvedSheet
+          open={isWon && solvedDismissed !== game}
+          onOpenChange={(next) => {
+            if (!next) setSolvedDismissed(game);
+          }}
+          difficulty={game.difficulty}
+          time={game.timer}
+          mistakes={game.mistakes}
+          hints={game.hintsUsed}
+          isBest={isBest}
+          onStart={start}
+        />
+      )}
     </main>
   );
 }

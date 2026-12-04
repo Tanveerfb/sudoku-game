@@ -105,16 +105,17 @@ approves, desktop and 390 px.
 | --- | --- | --- |
 | §RUNTIME (node, web) | No `src/lib/env.ts`, no `.env.example`: there are no variables yet | With the Firebase config (STATUS open items) |
 | §SECURITY | `master` is not protected | Owner: "not now" (2026-12-04). Raised again at the first release |
-| §STYLING, §SHADCN | Tokens set and the kit designed (2026-12-04), but the components still use raw Tailwind palette classes (`gray-*`, `blue-*`), inline `style` objects and the stock shadcn shapes | Building the locked kit (`docs/design/components/`), on the owner's say-so |
-| §QOL, §SHADCN | Board cells are clickable `div`s: no keyboard focus, no accessible names | With the phone-layout mockup |
 | §FORMS (web) | No `error.tsx` | With the online leaderboard, the first code that can fail at a network call |
+| §TESTING | The kit's motion (sheet, slips, press, loading fade) not yet checked on film | Before the owner's review of the kit |
 | §DOCS | No `environment.md` | When the Firebase variables land |
 
 Closed at adoption, 2026-12-04, and kept here only so nobody hunts for them: the move to
 `src/` and kebab-case names; the Node 26 pin; zod schemas at every storage read; the data
 adapter; the store split; Vitest; the lint errors; `gates.yml`; the credential hook and
 `.secrets/` in `.gitignore`; security headers (in `vercel.json`, since a static export ignores
-`next.config` headers); `components.md`; `data-model.md`.
+`next.config` headers); `components.md`; `data-model.md`. Closed by the kit build,
+2026-12-04: raw palette classes, inline styles and stock shapes (§STYLING, §SHADCN); board
+cells as `div`s without focus or names (§QOL).
 
 Bugs found in the same pass are in `docs/STATUS.md`, not here: they are not divergences.
 

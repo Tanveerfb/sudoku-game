@@ -22,6 +22,10 @@ export const savedGameSchema = z.object({
   hintsRemaining: z.number().int().min(0),
   /** Added 2026-12; saves from before it have none. */
   hintsUsed: z.number().int().min(0).default(0),
+  /** Cells a hint filled, as [row, column]. Added 2026-12; older saves have none. */
+  hinted: z
+    .array(z.tuple([z.number().int().min(0).max(8), z.number().int().min(0).max(8)]))
+    .default([]),
 });
 
 export type SavedGame = z.infer<typeof savedGameSchema>;

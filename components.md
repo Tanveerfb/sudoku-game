@@ -2,40 +2,51 @@
 
 The registry of interface pieces (`rules/ui.md` §COMPONENTS). **An index, not a source of
 truth:** check it against the filesystem before building anything, and add what you build in
-the same commit. Verified against `src/` on 2026-12-04.
+the same commit. Verified against `src/` on 2026-12-04, after the kit was built.
 
-Every piece below still has the stock look. The **designed kit is locked** (2026-12-04,
-`design-system.md` → *Component kit*, designs in `docs/design/components/`): building it
-replaces these looks one by one, and each row here is updated when its piece is built.
+Every piece below is drawn for **Ink and moss** from the locked kit (`design-system.md` →
+*Component kit*, designs in `docs/design/components/`). Behaviour comes from Base UI.
 
 ## Shared — `src/components/`
 
 | Piece | File | What it is | Whose pick |
 | --- | --- | --- | --- |
-| Badge | `ui/badge.tsx` | shadcn badge on Base UI | stock (shadcn) |
-| Button | `ui/button.tsx` | shadcn button on Base UI | stock (shadcn) |
-| Card | `ui/card.tsx` | shadcn card | stock (shadcn) |
-| Dialog | `ui/dialog.tsx` | shadcn dialog on Base UI: backdrop, Escape, focus trap | stock (shadcn) |
-| Select | `ui/select.tsx` | shadcn select on Base UI | stock (shadcn) |
-| Toaster | `ui/sonner.tsx` | `sonner` toasts, themed with `next-themes` | stock (shadcn) |
-| ThemeProvider | `theme-provider.tsx` | `next-themes` provider, class strategy, system default | June 2026 build |
-| ThemeToggle | `theme-toggle.tsx` | icon-only light/dark switch (sun / moon) | June 2026 build |
+| Button | `ui/button.tsx` | Moss slab: `default` (moss), `outline`, `text`, `ghost` (header icons), `hint` (dashed moss), `toggle` (moss when pressed); sizes default 44 px, `lg` 48 px, `icon`; `width="full"`; `loading` | owner, round 1 A |
+| Sheet | `ui/sheet.tsx` | every dialog: bottom sheet with grab handle and swipe-down on a phone, centred panel from `sm`; backdrop, Escape, focus trap (Base UI Drawer); optional `above` decoration | owner, round 2 B |
+| Toaster, `showSlip` | `ui/sonner.tsx` | paper slips from under the header: icon and brush stroke in the message's colour, solve in the serif, dismiss button (`sonner` places and announces) | owner, round 2 B |
+| BrushedTabs | `brushed-tabs.tsx` | a few words as a radio group, the chosen one underlined with a brushed moss stroke (Base UI RadioGroup). Used by the game's difficulty and the leaderboard | owner, round 2 C |
+| BrushStroke | `brush-stroke.tsx` | the hand-drawn strokes, one drawing each: `underline`, `title`, `separator`, `slip`; colour from `currentColor` | motif |
+| Enso | `enso.tsx` | the open moss circle | owner, round 3 B |
+| EmptyState | `empty-state.tsx` | ensō, what is missing, what to do next, an optional action | owner, round 3 B |
+| BrushedList, BrushedListItem, BrushedListSkeleton | `brushed-list.tsx` | one line per entry with a brushed separator (lead, body, end); placeholder rows with rounded ends and a slow fade that stops for reduced motion | owner, round 3 B |
+| ThemeProvider | `theme-provider.tsx` | `next-themes` provider, class strategy | June 2026 build |
+| ThemeToggle | `theme-toggle.tsx` | icon-only light/dark switch, 44 px ghost button, named for screen readers | June 2026 build, restyled |
 | ServiceWorkerRegistration | `service-worker-registration.tsx` | registers `public/sw.js` in production; clears it in dev | June 2026 build |
+
+**Who turns what on:** BrushedTabs in the game asks the page before switching (the confirm
+sheet); on the leaderboard it switches at once. Button `hint` is the game's alone.
 
 ## The game — `src/games/sudoku/components/`
 
 | Piece | File | What it is | Whose pick |
 | --- | --- | --- | --- |
-| SudokuBoard | `sudoku-board.tsx` | the 9×9 grid; works out highlight, same-number and error states per cell | June 2026 build |
-| SudokuCell | `sudoku-cell.tsx` | one cell: value, or a 3×3 grid of notes | June 2026 build |
-| NumberPad | `number-pad.tsx` | 1–9 keys with remaining counts; Erase, Undo, Notes | June 2026 build |
-| GameControls | `game-controls.tsx` | difficulty select, New game, Rules; mistakes, hint button, timer | June 2026 build |
-| RulesModal | `rules-modal.tsx` | how to play, and the keyboard shortcuts | June 2026 build |
-| ActivityLog | `activity-log.tsx` | header button and dialog listing this game's toasts | June 2026 build |
+| SiteHeader | `site-header.tsx` | brushed-mark header: title with a brush stroke; Activity, Leaderboard (icons with tooltips on a phone, words from `sm`), theme; current page brushed moss | owner, round 3 B |
+| SudokuBoard | `sudoku-board.tsx` | the ink-brush board: thin cell lines, brushed 3×3 boxes and edge (one SVG), moss wash and shadow; focus follows a keyboard move | owner, round 1 C |
+| SudokuCell | `sudoku-cell.tsx` | one cell as a labelled button (one tab stop for the board): clue, moss entry, wavy wrong, notes, hint dot, ensō selection, dashed focus | owner, round 1 C |
+| NumberPad | `number-pad.tsx` | ink-rule keys: serif digit over a moss rule that shortens as it is placed; row of 9, 3×3 from `pad`; notes mode small and offset; all placed struck through | owner, round 1 C |
+| GameControls | `game-controls.tsx` | difficulty (BrushedTabs), New game, the clock | locked mockup |
+| PlayStatus, PlayActions | `play-actions.tsx` | mistakes and undos left; Erase, Undo, Notes (toggle), Hint, the keyboard line, How to play | locked mockup |
+| ContinueSheet, ConfirmNewGameSheet, SolvedSheet | `game-sheets.tsx` | continue the saved game; ask before losing a game under way; solved, with ripples above | locked mockup, round 2 |
+| RulesSheet | `rules-sheet.tsx` | How to play, as a text button and a sheet | locked kit |
+| ActivitySheet | `activity-log.tsx` | this game's messages as a brushed list, newest first; ensō when empty | owner, round 3 B |
 
 ## Pages — `src/app/`
 
 | Page | File | Uses |
 | --- | --- | --- |
-| Game | `page.tsx` | GameControls, SudokuBoard, NumberPad; continue and win dialogs inline |
-| Leaderboard | `leaderboard/page.tsx` | Card, Badge, Button; its own table |
+| Layout | `layout.tsx` | SiteHeader, the credit footer, Toaster |
+| Game | `page.tsx` | GameControls, SudokuBoard, PlayStatus, NumberPad, PlayActions, the three game sheets |
+| Leaderboard | `leaderboard/page.tsx` | BrushedTabs, the best time with a moss stroke, BrushedList, BrushedListSkeleton, EmptyState |
+
+**Not built yet:** the nickname input (round 2 B · Brushed line) and the leaderboard's error
+state wait for the online leaderboard — nothing uses them until then.

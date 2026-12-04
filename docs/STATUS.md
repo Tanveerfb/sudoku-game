@@ -7,17 +7,17 @@ checkpoint. History lives in [`docs/log.md`](./log.md).
 
 ## Start here
 
-**State:** on the fleet standard (v4.1.0) since 2026-12-04. `dev` holds the tidy-up: code in
-`src/games/sudoku/`, Node 26, zod, 48 Vitest tests, the non-visual bugs fixed. Motif locked:
-**Japandi — Ink and moss**, dark first; tokens in `src/styles/globals.css`, the app opens
-dark, and the **component kit is designed and locked** (`docs/design/components/`). None of
-the kit is built: the components still carry their old greys, so the look is mixed. Not
-released: production (`master` @ `137ac27`) is still the June build.
-**Next:** Open item 4 — build the locked kit, on the owner's say-so.
-**Blocked on:** the owner for items 1, 3 and 4 (review of `dev`, Firebase setup, the go to
-build).
-**Don't trust:** generator timings are from Node on the PC, not a phone. Nothing was checked
-in real phone engines (Android emulator, WebKit).
+**State:** on the fleet standard (v4.1.0) since 2026-12-04. `dev` holds the tidy-up (code in
+`src/games/sudoku/`, Node 26, zod, 54 Vitest tests, the non-visual bugs fixed) and now the
+**built Ink and moss kit**: ink-brush board, ink-rule keys, moss-slab buttons, bottom sheets,
+paper slips, brushed tabs with the confirm before a new game, brushed header, lists and ensō
+empty states, the credit in the footer. Not released: production (`master` @ `137ac27`) is
+still the June build.
+**Next:** the owner's review of the built kit on the `dev` preview (Open item 1).
+**Blocked on:** the studio-manager session, for the Supabase shape (owner, mid-build: scores
+go on Supabase, drop Firebase); the owner, for the review and `git CPR`.
+**Don't trust:** the kit's motion has not been seen on film; nothing was checked in real
+phone engines (Android emulator, WebKit); generator timings are from Node on the PC.
 **Live:** the owner reviews on his phone; mockups go up as Artifacts. A studio-manager session
 checks each piece before he does.
 
@@ -43,19 +43,23 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 - **Code** (`dev`): pages in `src/app/` (`page.tsx`, `leaderboard/page.tsx`); the game in
   `src/games/sudoku/` — `domain/` (board, solver, generator, game, leaderboard; all tested),
   `schemas/`, `data/` (device storage adapter), `stores/` (game, board UI, activity),
-  `components/`. Shared: `src/components/` (ui kit, theme), `src/hooks/use-mounted.ts`,
-  `src/lib/` (`cn`, `format-clock`).
-- **Leaderboard:** device storage, best 5 per difficulty. `firebase` installed, not used yet.
+  `components/`. Shared: `src/components/` (the kit: button, sheet, slips, brushed tabs, list,
+  stroke, ensō, empty state; theme), `src/hooks/use-mounted.ts`, `src/lib/` (`cn`,
+  `format-clock`). Registry: `components.md`.
+- **Leaderboard:** device storage, best 5 per difficulty, shown as a best-time card and a
+  brushed list. `firebase` installed, never used; it goes once the Supabase shape is settled.
 - **Generator:** hard puzzles have 22–24 clues; over 100 runs in Node 26, median 115 ms,
   worst 246 ms.
-- **Look:** Ink and moss tokens in `src/styles/globals.css` (incl. `brush`), Inter + Shippori
-  Mincho via `next/font`, dark by default. The components themselves are still the old ones.
-- **Designs (locked, not built):** motif mockup `docs/design/motif/`, component kit
-  `docs/design/components/` (README lists each pick and its canvas); values and the kit table
-  in `design-system.md`.
+- **Look:** Ink and moss throughout — tokens in `src/styles/globals.css` (with depth and
+  motion tokens added in the build), Inter + Shippori Mincho, dark by default.
+- **Designs (locked, built):** motif mockup `docs/design/motif/`, component kit
+  `docs/design/components/`; values, the kit table and what the build had to decide in
+  `design-system.md` and `decisions.md`. Not built: the nickname input and the leaderboard's
+  error state (they wait for the online leaderboard).
 - **Gates:** `npm test`, `typecheck`, `lint`, `build` pass on Node 26.14;
   `.github/workflows/gates.yml` runs them on every push (green on `023deca`).
-- **Fleet:** `project-rules.md`, `rules/`, `conventions.md` (2 exceptions), `decisions.md`,
+- **Fleet:** `project-rules.md`, `rules/`, `conventions.md` (3 exceptions; the third, canvas
+  source as the locked record, proposed as fleet-standards#52), `decisions.md`,
   `design-system.md`, `components.md`, `data-model.md`, credential hook in `.githooks/`, skill
   copies in `.claude/`.
 
@@ -66,31 +70,30 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 1. **Owner review of `dev`** — the preview link is in the latest commit's Vercel status. Then
    `git CPR` releases it to `master`.
 2. **Branch protection** — owner said "not now"; raise again at that first release.
-3. **Firebase project `sudoku-game`** — create (owner's yes, 2026-12-04), Firestore in
-   `australia-southeast1`, anonymous auth on, web config into `.env.local` and Vercel,
-   `src/lib/env.ts`, `.env.example`, `environment.md`, `firestore.rules` (validated, deployed
-   on his go, read back).
-4. **Build the locked kit** (`design-system.md` → *Component kit*): the ink-brush board with
-   cells as real labelled buttons, ink-rule keys, moss-slab buttons, the bottom sheet, paper
-   slips, brushed tabs (with the confirm before switching games), the brushed header and
-   lists, ensō empty states; the phone layout and credit from the locked mockup. Seen at
-   390, 360 and desktop, then on the Android emulator and WebKit.
-5. **The online leaderboard** on the built kit (nickname at a win, Firestore); `error.tsx`
-   with it.
+3. **Supabase for scores** (owner, 2026-12-04, replacing Firebase): asked of the
+   studio-manager session — which project, who sets it up, how the static site writes
+   scores, when `firebase` and the Firebase option leave. Then `src/lib/env.ts`,
+   `.env.example`, `environment.md`, and the exception in `conventions.md` rewritten.
+4. **Finish checking the kit:** film its motion (sheet, slips, press, loading fade); run it on
+   the Android emulator and WebKit; the owner's eye on the derived light-theme lift and scrim.
+5. **The online leaderboard** on Supabase: nickname at a win (the brushed-line input),
+   names and times in the brushed list, `error.tsx` and the ensō error state.
 6. **AI features** — the owner wants some later; `ai-setup` then. Not this round.
 
 ---
 
 ## Verified this checkpoint, by measurement
 
-- Gates at this checkpoint: see the latest `docs/log.md` entry (Node 26.14).
-- Tokens in the built-in browser on `npm run dev`, 2026-12-04: a fresh load gets `html.dark`,
-  body `#121412` / `#e9e6dc`, Inter; the New game button is moss `#8fb07a`; dialog titles in
-  Shippori Mincho; theme-color `#121412`; 390 px has no sideways scroll.
+- Gates, Node 26.14: `vitest run` 54 passed; `tsc --noEmit`, `eslint`, `npm run build` exit 0.
+- The built kit in the built-in browser on `npm run dev`, 2026-12-04: desktop (board and
+  3×3 pad side by side), 390 px and 360 px (no sideways scroll; cells 37.6 px at 390, keys
+  52 px). Seen working: continue sheet (centred on desktop, bottom sheet on a phone; Escape
+  continues), a wrong number wavy-underlined with its slip, a hint filling a cell with the moss
+  dot and its slip, the ensō on the selection, the hint dot kept through a reload, a win
+  opening the solved sheet with ripples and "your best on this device", the leaderboard's best
+  card and the ensō empty state with its link, the light theme.
 - Every text-on-colour and boundary pair in `design-system.md` computed by script from the
-  token hexes (text ≥ 5.13:1, boundaries ≥ 3.01:1).
-- Game behaviour (save, undo after a hint, win, continue dialog) seen working in the browser
-  earlier the same day, before the tokens; nothing in the game logic changed since.
+  token hexes (text ≥ 5.13:1, boundaries ≥ 3.01:1); the kit adds no new text pair.
 - No credential in the tree or history; the pre-commit hook passed on every commit.
 
 ---
@@ -107,11 +110,11 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 
 ## Confidence and gaps
 
-The domain is well covered by tests; the store and pages were checked by hand in one desktop
-browser and at 390 px. Not checked: real phone engines, the light theme on the new tokens,
-the service worker in a production build. The component designs are judged on canvases only;
-nothing of the kit has met real content yet — check the brushed board at 360 px first when
-building it.
+The domain is well covered by tests; the kit was checked by hand in one desktop browser at
+three widths. Not checked: real phone engines, the motion on film, swipe-down on a real touch
+screen, the confirm sheet and the activity sheet by hand (both built from the same sheet the
+continue and solved sheets proved), the service worker in a production build. Board cells are
+37.6 px at 390 px, under the 44 px touch target — a 9×9 board can't reach it at that width.
 
 ---
 

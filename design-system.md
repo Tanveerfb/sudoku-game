@@ -67,16 +67,33 @@ wrong, `border` → line, `input` → line-strong, `ring` → moss.
 control outlines 2.01:1 and 1.74:1, under the 3:1 a control boundary needs. Changed on the
 owner's yes, 2026-12-04 (`decisions.md`).
 
-**Type:** `font-sans` Inter 400/500/600 for everything; `font-display` (and `font-heading`,
-which shadcn's card and dialog titles use) Shippori Mincho 500/600/700 for the title,
-headings and board digits. `text-digit` = `clamp(1.125rem, 5vw, 1.75rem)` for board digits,
-`text-note` = `clamp(0.5625rem, 2.6vw, 0.75rem)` for notes — the old 7 px notes are gone.
-`font-mono` is still Geist Mono, only for the timer and rules table until the component
-round.
+**Type:** `font-sans` Inter 400/500/600 for everything; `font-display` (and `font-heading`)
+Shippori Mincho 500/600/700 for the title, headings, board digits, number keys and every time
+(the clock, the solved numbers, the leaderboard). `text-digit` = `clamp(1.125rem, 5vw,
+1.75rem)` for board digits, `text-note` = `clamp(0.5625rem, 2.6vw, 0.75rem)` for notes. No
+mono font: Geist Mono went with the kit (the timer is serif, as in the locked mockup).
 
 **Shape and size:** `rounded-*` from `--radius` 4 px; `rounded-sheet` 14 px for the bottom
 sheet. `h-touch` 44 px is the smallest control; `h-key` 52 px number keys on a phone,
-`h-key-lg` 64 px in the desktop pad.
+`h-key-lg` 64 px in the desktop pad. Breakpoint `pad` (56.25rem, the mockup's 900 px): the
+keys become a 3×3 block and the keyboard line shows.
+
+**Depth:** `shadow-board` (the board's lift), `shadow-lift` (the sheet, slips, tooltips),
+`bg-scrim` (the dim behind a sheet). Dark values are the locked mockup's (`0 24px 60px
+rgba(0,0,0,.45)`, `0 14px 30px rgba(0,0,0,.5)`, `rgba(8,9,8,.72)`). **Light lift and scrim
+were derived in the build, not mocked** (the dialog round was dark only): `0 14px 30px
+rgba(60,55,40,.14)` and `rgba(31,33,28,.35)`; the board's light shadow is the mockup's. The
+moss wash and the ripples mix `moss` with transparency (7 % and 16 %) rather than new tokens.
+
+### Motion
+
+None was set in the mockups beyond "the sheet rises" and "the slip slides out". Built with
+the least that says it: `ease-sheet` (`cubic-bezier(0.32, 0.72, 0, 1)`, Base UI's drawer
+curve) over 300 ms for the sheet rising and the backdrop fading; a 1 px press on buttons and
+keys; `animate-fade-slow` (1.6 s) on loading placeholders; slips arrive with `sonner`'s own
+slide. **All of it is off under `prefers-reduced-motion`.** The board, ripples and raked
+lines never move. Not yet seen on film (§TESTING): it needs a recording before the owner
+judges it.
 
 **Theme:** dark by default for everyone (`defaultTheme="dark"`, system preference not
 followed); the toggle switches and the choice is kept. Browser chrome and the installed-app
@@ -125,5 +142,5 @@ everything seen is drawn for this motif (§SHADCN).
 | Lists | Brushed list: one line per entry, faint brushed separators, top three ranks in moss; name and time only on the leaderboard |
 | Empty, loading, error | Ensō for empty; placeholder rows with brush-stroke ends for loading (no spinner; the fade stops for reduced motion); error in words with Try again |
 
-The registry of what is *built* is `components.md`; until the build, everything there still
-has the stock look.
+**Built 2026-12-04**, all but the nickname input and the leaderboard's error state, which wait
+for the online leaderboard. The registry of what is built, and where, is `components.md`.

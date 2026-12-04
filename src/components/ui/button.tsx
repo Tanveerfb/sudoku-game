@@ -3,55 +3,76 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/cn"
 
+/**
+ * Buttons — A · Moss slab (design-system.md → Component kit). The primary is flat moss with
+ * ink text, the one filled thing on a screen; the rest of the family is outline, text, ghost
+ * (header icons), hint (dashed moss) and toggle (moss when pressed). Behaviour is Base UI's.
+ */
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent font-sans whitespace-nowrap transition-[background-color,filter,color,transform] outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-moss active:not-disabled:translate-y-px disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:translate-y-0 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        default:
+          "bg-moss font-semibold text-on-moss hover:brightness-110 active:brightness-90 focus-visible:outline-ink",
         outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "border-line-strong bg-transparent font-medium text-ink hover:bg-cell-peer",
+        text: "bg-transparent px-3 font-medium text-ink underline decoration-line-strong underline-offset-6 hover:decoration-ink",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
-        destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
+          "bg-transparent font-medium text-ink-muted hover:bg-cell-peer hover:text-ink",
+        hint: "border-dashed border-moss bg-transparent font-medium text-moss hover:bg-cell-peer",
+        toggle:
+          "border-line-strong bg-transparent font-medium text-ink hover:bg-cell-peer aria-pressed:border-transparent aria-pressed:bg-moss aria-pressed:font-semibold aria-pressed:text-on-moss aria-pressed:hover:bg-moss aria-pressed:hover:brightness-110",
       },
       size: {
-        default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
+        default: "h-touch px-4 text-sm",
+        lg: "h-12 px-5 text-base",
+        icon: "size-touch",
+      },
+      width: {
+        auto: "",
+        full: "w-full",
       },
     },
     defaultVariants: {
       variant: "default",
       size: "default",
+      width: "auto",
     },
   }
 )
+
+type ButtonProps = ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants> & {
+    /** Shows a quiet arc before the label and blocks presses while the action runs. */
+    loading?: boolean
+  }
 
 function Button({
   className,
   variant = "default",
   size = "default",
+  width = "auto",
+  loading = false,
+  disabled,
+  children,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonProps) {
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      aria-busy={loading || undefined}
+      disabled={disabled || loading}
+      className={cn(buttonVariants({ variant, size, width, className }))}
       {...props}
-    />
+    >
+      {loading && (
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+          <path d="M12 3a9 9 0 1 1-9 9" />
+        </svg>
+      )}
+      {children}
+    </ButtonPrimitive>
   )
 }
 
