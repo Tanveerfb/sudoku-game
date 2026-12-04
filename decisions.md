@@ -15,7 +15,9 @@ adoption of the fleet standard. Nothing earlier was written down; the two commit
 the dated entry that holds the decision. Read it before proposing anything.*
 
 - A server route (Admin SDK, hashed-IP limit) for posting scores — 2026-12-04 entry "Scores
-  are written from the browser"
+  are written from the browser"; asked again for Supabase and declined again — 2026-12-04
+  entry "Supabase: writes from the browser; Firebase removed"
+- Firebase for scores — 2026-12-04 entry "Scores go on Supabase, not Firebase"
 - A Trello board — 2026-12-04 entry "Adopted onto the fleet standard"
 - SQLite — 2026-12-04 entry "Adopted onto the fleet standard"
 - A motif linked to Brainstack's or the Arcade's ("no linked motif") — 2026-12-04 entry
@@ -252,3 +254,29 @@ building it). Choices the designs left open, made in the build — each the smal
   motion; not yet seen on film.
 - The stock `dialog`, `card`, `badge` and `select` were removed (nothing uses them), and
   Geist Mono with them.
+
+## 2026-12-04 — Supabase: writes from the browser; Firebase removed
+
+The studio-manager session answered the Supabase questions with recommendations, each put to
+the owner:
+
+- **Which project — handed to the manager.** Offered: the shared Brainstack project
+  (`gnzqfztfqfvoggtzried`, which the arcade plan treats as the arcade database, with its
+  keep-alive) or a new one. The owner answered "ask manager." Before asking, Brainstack's
+  policies were read (read only): its seven tables let a user select only their own rows,
+  `anon` is revoked, there are no write policies, every page and action checks the owner's
+  user id, and its API needs secrets; the one loose rule is `keepalive`, readable by any
+  signed-in user (`using (true)`), which would include anonymous Sudoku players — a
+  timestamp only, sent to the manager as a Brainstack note.
+- **Writes — from the browser, limits in the database** ("Browser + DB limits"):
+  anonymous sign-in, an insert-only policy on `user_id = auth.uid()`, nickname 1 to 20
+  characters, sensible time and difficulty, a per-user hourly cap, Supabase's anonymous
+  sign-in limit on. Told plainly: an honour-system leaderboard. Declined: a server route that
+  re-checks the board. The arcade plan (owner, 2026-12-04, recorded in the plans repo) keys
+  scores to the anonymous `auth.uid()`, so a later Tinker Arcade account carries them over;
+  the link button and account pages come with the arcade, not here.
+- **Firebase — removed now** ("Remove it now"): `firebase` uninstalled (never imported), the
+  Firebase option dropped (`rules/options/firebase.md`, its import, `no-firebase` on the
+  *Rules* line), the `firebase` MCP server taken out of `.mcp.json`. The fleet has no
+  Supabase option, so Supabase is recorded here and in `conventions.md`, as Brainstack does.
+  The §FORMS/§SECURITY exception is restated for Supabase; §FIREBASE leaves it.

@@ -14,8 +14,9 @@ paper slips, brushed tabs with the confirm before a new game, brushed header, li
 empty states, the credit in the footer. Not released: production (`master` @ `137ac27`) is
 still the June build.
 **Next:** the owner's review of the built kit on the `dev` preview (Open item 1).
-**Blocked on:** the studio-manager session, for the Supabase shape (owner, mid-build: scores
-go on Supabase, drop Firebase); the owner, for the review and `git CPR`.
+**Blocked on:** the studio-manager session, for which Supabase project (the owner handed that
+choice to it; the shared Brainstack project is its recommendation); the owner, for the review
+and `git CPR`.
 **Don't trust:** the kit's motion has not been seen on film; nothing was checked in real
 phone engines (Android emulator, WebKit); generator timings are from Node on the PC.
 **Live:** the owner reviews on his phone; mockups go up as Artifacts. A studio-manager session
@@ -47,7 +48,7 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
   stroke, ensō, empty state; theme), `src/hooks/use-mounted.ts`, `src/lib/` (`cn`,
   `format-clock`). Registry: `components.md`.
 - **Leaderboard:** device storage, best 5 per difficulty, shown as a best-time card and a
-  brushed list. `firebase` installed, never used; it goes once the Supabase shape is settled.
+  brushed list. Online scores planned on Supabase; Firebase removed (package, option, MCP).
 - **Generator:** hard puzzles have 22–24 clues; over 100 runs in Node 26, median 115 ms,
   worst 246 ms.
 - **Look:** Ink and moss throughout — tokens in `src/styles/globals.css` (with depth and
@@ -70,10 +71,11 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 1. **Owner review of `dev`** — the preview link is in the latest commit's Vercel status. Then
    `git CPR` releases it to `master`.
 2. **Branch protection** — owner said "not now"; raise again at that first release.
-3. **Supabase for scores** (owner, 2026-12-04, replacing Firebase): asked of the
-   studio-manager session — which project, who sets it up, how the static site writes
-   scores, when `firebase` and the Firebase option leave. Then `src/lib/env.ts`,
-   `.env.example`, `environment.md`, and the exception in `conventions.md` rewritten.
+3. **Supabase for scores** (owner, 2026-12-04): writes from the browser, limits in the
+   database (decided); which project waits on the manager. Then, each on the owner's go:
+   anonymous sign-in on, `supabase/migrations/` for `sudoku_scores` with its policies and
+   checks, keys into `.env.local` and Vercel by the CLI; `src/lib/env.ts`, `.env.example`,
+   `environment.md`. A `// TODO:` for the arcade link offer on the solved sheet.
 4. **Finish checking the kit:** film its motion (sheet, slips, press, loading fade); run it on
    the Android emulator and WebKit; the owner's eye on the derived light-theme lift and scrim.
 5. **The online leaderboard** on Supabase: nickname at a win (the brushed-line input),

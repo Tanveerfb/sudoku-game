@@ -3,7 +3,37 @@
 Lines replaced in the root `CLAUDE.md`, word for word, under the heading they sat under, newest
 first (`project-rules.md` §DOCS). Never auto-loaded.
 
+## Imports
+
+**Removed 2026-12-04** (Firebase option dropped; scores go on Supabase):
+
+- `@rules/options/firebase.md`
+
+## Status
+
+**Replaced 2026-12-04** (Firebase option dropped):
+
+- Brainstack); §FORMS / §SECURITY / §FIREBASE (scores written from the browser under
+  Firestore rules, static export kept); §OWNER (locked designs kept as Design-canvas source in
+
+## Technology
+
+**Replaced 2026-12-04** (`firebase` uninstalled):
+
+- | Data | device storage through `src/games/sudoku/data/`. `firebase` 12 installed, not yet used |
+
+## Known non-blocking issues
+
+**Replaced 2026-12-04** (`firebase` uninstalled):
+
+- `npm ci` warns that 4 packages' install scripts (`@firebase/util`, `protobufjs`, `sharp`,
+  `unrs-resolver`) are not covered by `allowScripts`. The build passes without them.
+
 ## Project identity
+
+**Replaced 2026-12-04** (Firebase option dropped):
+
+- **Rules**: app, ui, node, web · Options: credit, firebase, ai, no-trello, no-sqlite
 
 **Replaced 2026-12-04** (the kit build put the credit in the footer):
 

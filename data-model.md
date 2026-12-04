@@ -35,8 +35,10 @@ A finished game on this device's leaderboard: `difficulty`, `time` (s), `mistake
   (`domain/leaderboard.ts`).
 - Written once per win, by the store, when the game reports `won`.
 
-## Planned — online score (Firestore)
+## Planned — online score (Supabase)
 
-Decided 2026-12-04, not built: a `scores` collection in the `sudoku-game` Firebase project,
-written from the browser under anonymous auth, with a nickname. Fields and rules are added
-here when it is built (`conventions.md`, the §FORMS/§SECURITY/§FIREBASE exception).
+Decided 2026-12-04, not built: a `sudoku_scores` table, inserted from the browser after an
+anonymous sign-in, keyed to `auth.uid()` so a later Tinker Arcade account keeps the scores,
+with a nickname of 1 to 20 characters. Insert only; no update or delete. Which Supabase
+project is still being decided. Columns and policies are added here when it is built
+(`conventions.md`, the §FORMS/§SECURITY exception).

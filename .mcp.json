@@ -12,10 +12,6 @@
       "command": "npx",
       "args": ["-y", "next-devtools-mcp@latest"]
     },
-    "firebase": {
-      "command": "npx",
-      "args": ["-y", "firebase-tools@latest", "mcp"]
-    },
     "shadcn": {
       "command": "npx",
       "args": ["shadcn@latest", "mcp"]

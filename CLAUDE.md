@@ -14,7 +14,6 @@ code** — this version (16.2) differs from training data.
 @rules/ui.md
 @rules/node.md
 @rules/web.md
-@rules/options/firebase.md
 
 **Read `rules/options/ai.md` before any work on an AI feature** — never act on memory of it.
 
@@ -29,7 +28,7 @@ code** — this version (16.2) differs from training data.
   `master` auto-deploys to production, https://sudoku-game-ruddy-ten.vercel.app (Vercel team
   `tinker-together`, project `sudoku-game`; seen in the commit status, 2026-12-04). `master` changes only on `git CPR`. Not protected (owner: "not now",
   2026-12-04).
-- **Rules**: app, ui, node, web · Options: credit, firebase, ai, no-trello, no-sqlite
+- **Rules**: app, ui, node, web · Options: credit, no-firebase, ai, no-trello, no-sqlite
 - **Area files**: none · **Map**: not yet
 - **Trello board**: none
 - **Motif**: Japandi — Ink and moss, dark first (`design-system.md`; locked mockup
@@ -54,8 +53,8 @@ Two documents sit above this one:
 `decisions.md` records why non-obvious choices were made. Append to it; never edit an entry.
 
 **Exceptions granted so far:** §STRUCTURE (the game module `src/games/sudoku/`, like
-Brainstack); §FORMS / §SECURITY / §FIREBASE (scores written from the browser under
-Firestore rules, static export kept); §OWNER (locked designs kept as Design-canvas source in
+Brainstack); §FORMS / §SECURITY (scores written from the browser under Supabase row-level
+security, static export kept); §OWNER (locked designs kept as Design-canvas source in
 `docs/design/`, proposed as fleet-standards#52). All 2026-12-04, in `conventions.md`.
 
 ## Working agreement
@@ -105,7 +104,7 @@ Verified against `package.json` and `node_modules`, **2026-12-04**.
 | State | zustand 5: `sudoku-store` (the game), `board-ui-store`, `activity-store` |
 | Validation | zod 4 (`src/games/sudoku/schemas/`) |
 | Tests | Vitest 5 (`src/**/*.test.ts`) |
-| Data | device storage through `src/games/sudoku/data/`. `firebase` 12 installed, not yet used |
+| Data | device storage through `src/games/sudoku/data/`. Online scores planned on Supabase (no package yet) |
 | Offline | `public/sw.js`, registered in production only |
 | Hosting | Vercel; headers in `vercel.json` (static export ignores `next.config` headers) |
 
@@ -134,5 +133,5 @@ Verified against `package.json` and `node_modules`, **2026-12-04**.
 
 ## Known non-blocking issues
 
-- `npm ci` warns that 4 packages' install scripts (`@firebase/util`, `protobufjs`, `sharp`,
-  `unrs-resolver`) are not covered by `allowScripts`. The build passes without them.
+- `npm ci` warns that 2 packages' install scripts (`sharp`, `unrs-resolver`) are not covered
+  by `allowScripts`. The build passes without them.
