@@ -12,6 +12,25 @@ that entry gets `**RETIRED — <what replaced it>, commit <hash>**` as its first
 
 ---
 
+### 2026-12-04 (2nd session) — motif: Ink and moss
+
+One commit on `dev` (this one), pushed; preview only.
+
+Resumed; relay matched (`dev` @ `023deca`, clean, in step with origin). Ran `design-motif`.
+Brief from the owner: "calm and focused", nothing off the table, "no linked motif" (its own
+look, not tied to Brainstack or the Arcade), dark first. Way in: show me. Round 1 tiles
+(Design canvas, https://claude.ai/artifact/LUxLo16DyDAm34fCqALa3u): Zen garden, Notebook,
+Editorial, Deep space — he picked Zen garden, then the suggested variant Ink and moss over Zen
+garden as tiled, Wabi-sabi and decide-for-me. Full mockup
+(https://claude.ai/artifact/Xfk6mph7NQWPg6Y1LDe1iV): the game screen as one component at
+1280 and 390 px, light phone, the solved sheet with the nickname form, the leaderboard table
+and an empty state, credit in the footer. Locked on round 1. Text-on-colour ratios computed by
+hand, all above 5:1. Recorded: `design-system.md` (motif block, the mockup's values, ratios),
+`decisions.md`, the Motif line in `CLAUDE.md` (old line to `docs/record/root.md`), the
+mockup's source in `docs/design/motif/`. No code changed.
+
+---
+
 ### 2026-12-04 (1st session) — audit and adoption of the fleet standard
 
 Commits `16e82ad` (adoption), `92d3c4a` (move), `0be5c9e` (domain and fixes) and the

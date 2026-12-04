@@ -18,6 +18,8 @@ the dated entry that holds the decision. Read it before proposing anything.*
   are written from the browser"
 - A Trello board — 2026-12-04 entry "Adopted onto the fleet standard"
 - SQLite — 2026-12-04 entry "Adopted onto the fleet standard"
+- A motif linked to Brainstack's or the Arcade's ("no linked motif") — 2026-12-04 entry
+  "Motif: Japandi — Ink and moss"
 
 ---
 
@@ -110,3 +112,23 @@ release.
 and the shell-write and after-compact hooks into `.claude/settings.json`**, so a cloud
 session has them too. The two hook scripts were compared with Brainstack's copies and are
 identical. Offered instead: the hooks only, or neither.
+
+## 2026-12-04 — Motif: Japandi — Ink and moss
+
+**Sudoku's motif is Ink and moss**, a suggested variant of the Japandi family's Zen garden:
+stone-dark ground, faint raked lines, an ink-wash board, Shippori Mincho digits, moss green as
+the one accent, ripples for the solved moment and empty states. **Dark first.** Locked
+mockup: `docs/design/motif/` (live canvas linked from its README); values in
+`design-system.md`.
+
+The brief (owner): calm and focused; nothing ruled out; **its own look, not linked to
+Brainstack's or the Arcade's** ("no linked motif"); dark first.
+
+The way in was *show me*: one page of four sample tiles, same pieces in each —
+**Zen garden** (picked), **Notebook** (graph paper, pencil entries), **Editorial** (newspaper
+puzzle page), **Deep space** (night sky). Then the variant: Zen garden as tiled, **Ink and
+moss** (picked), Wabi-sabi, or decide for me. The full mockup was locked on its first round.
+
+Not covered: tokens (`@theme`) and the component round, which wait for the owner's say-so.
+The locked mockup is kept as the Design-canvas source files rather than one static
+`docs/design/motif.html`, since that is the form it was approved in.

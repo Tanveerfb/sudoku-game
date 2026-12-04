@@ -88,7 +88,7 @@ and read back (§FIREBASE). The leaderboard is not content for crawlers, which i
 | --- | --- | --- |
 | §RUNTIME (node, web) | No `src/lib/env.ts`, no `.env.example`: there are no variables yet | With the Firebase config (STATUS open items) |
 | §SECURITY | `master` is not protected | Owner: "not now" (2026-12-04). Raised again at the first release |
-| §DESIGN, §STYLING, §SHADCN | No motif, no `design-system.md`; stock shadcn components; raw Tailwind palette classes (`gray-*`, `blue-*`) and inline `style` objects in components | Motif round with `design-motif`, mockups first (§OWNER) |
+| §STYLING, §SHADCN | Motif locked 2026-12-04, but no tokens in `@theme` yet; components keep the stock shadcn look, raw Tailwind palette classes (`gray-*`, `blue-*`) and inline `style` objects | Tokens, then the component round — each on the owner's say-so |
 | §QOL, §SHADCN | Board cells are clickable `div`s: no keyboard focus, no accessible names | With the phone-layout mockup |
 | §FORMS (web) | No `error.tsx` | With the online leaderboard, the first code that can fail at a network call |
 | §DOCS | No `environment.md` | When the Firebase variables land |
@@ -125,7 +125,7 @@ Bugs found in the same pass are in `docs/STATUS.md`, not here: they are not dive
 | --- | --- |
 | `conventions.md` | this file |
 | `decisions.md` | [`decisions.md`](./decisions.md) |
-| `design-system.md` | not yet — the motif round writes it |
+| `design-system.md` | [`design-system.md`](./design-system.md) |
 | `components.md` | [`components.md`](./components.md) |
 | `data-model.md` | [`data-model.md`](./data-model.md) |
 | `environment.md` | not yet — written when the Firebase variables land |

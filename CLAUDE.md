@@ -32,7 +32,8 @@ code** — this version (16.2) differs from training data.
 - **Rules**: app, ui, node, web · Options: credit, firebase, ai, no-trello, no-sqlite
 - **Area files**: none · **Map**: not yet
 - **Trello board**: none
-- **Motif**: not chosen yet — run `design-motif` before any change to the look
+- **Motif**: Japandi — Ink and moss, dark first (`design-system.md`; locked mockup
+  `docs/design/motif/`, 2026-12-04). Binding on every visual change
 - **Studio credit**: yes — Tinker Together ("Built by Tinker Together"), placement to be
   mocked up (§CREDIT)
 - **Studio showcase**: not now — offered again after the first release

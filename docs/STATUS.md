@@ -8,10 +8,12 @@ checkpoint. History lives in [`docs/log.md`](./log.md).
 ## Start here
 
 **State:** on the fleet standard (v4.1.0) since 2026-12-04. `dev` holds the tidy-up: code in
-`src/games/sudoku/`, Node 26, zod, 48 Vitest tests, the non-visual bugs fixed. Not released:
+`src/games/sudoku/`, Node 26, zod, 48 Vitest tests, the non-visual bugs fixed. Motif locked:
+**Japandi — Ink and moss**, dark first (`design-system.md`), not built yet. Not released:
 production (`master` @ `137ac27`) is still the June build.
-**Next:** Open item 1 — the owner reviews `dev`'s Vercel preview on his phone.
-**Blocked on:** the owner for items 1, 3 and 4 (review, Firebase go-ahead details, motif).
+**Next:** Open item 4 — tokens from the locked mockup into `@theme`, on the owner's say-so.
+**Blocked on:** the owner for items 1, 3, 4 and 5 (review of `dev`, Firebase setup, tokens,
+the component round).
 **Don't trust:** generator timings are from Node on the PC, not a phone. Nothing was checked
 in real phone engines (Android emulator, WebKit).
 **Live:** the owner reviews on his phone; mockups go up as Artifacts. A studio-manager session
@@ -60,11 +62,15 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
    `australia-southeast1`, anonymous auth on, web config into `.env.local` and Vercel,
    `src/lib/env.ts`, `.env.example`, `environment.md`, `firestore.rules` (validated, deployed
    on his go, read back).
-4. **Motif** — run `design-motif` before any visual change.
-5. **Mockups** (desktop + 390px, as Artifacts), after the motif: the phone layout (35 px
-   number keys, 7 px notes, the keyboard hint shown on phones, spare space under the pad), the
-   nickname prompt at a win, the online leaderboard, the studio credit, accessible board cells.
-6. **Online leaderboard** — build from the approved mockups; `error.tsx` with it.
+4. **Tokens** — the locked mockup's values (`design-system.md`) into `@theme` in
+   `src/styles/globals.css`, Shippori Mincho beside Inter; on the owner's say-so.
+5. **Component round** (§SHADCN) — the core kit and the signature component (the board) in
+   Ink and moss, two or three options each, all states, desktop and phone, as Artifacts. The
+   locked mockup already settles the phone layout (52 px keys, scalable notes, no keyboard
+   hint on phones), the nickname sheet, the leaderboard and the credit placement; board cells
+   as real buttons with labels.
+6. **Build the look and the online leaderboard** from the locked designs; `error.tsx` with
+   it.
 7. **AI features** — the owner wants some later; `ai-setup` then. Not this round.
 
 ---

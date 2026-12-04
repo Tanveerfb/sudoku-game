@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sudoku leaderboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#8fb07a}a:hover{color:#e9e6dc}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1120px; box-sizing: border-box; background-color: #121412; background-image: repeating-linear-gradient(0deg, rgba(233,230,220,0.025) 0 1px, transparent 1px 10px); color: #e9e6dc; font-family: Inter, system-ui, sans-serif">
+
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid #2e342b">
+<a href="#" style="font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 22px; color: #e9e6dc; text-decoration: none">Sudoku</a>
+<a href="#" style="display: flex; align-items: center; height: 44px; font-size: 14px; color: #a3a796; text-decoration: none">Back to the game</a>
+</header>
+
+<main style="padding: 22px 20px 32px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 32px">Leaderboard</h1>
+<p style="margin: 0; font-size: 14px; color: #a3a796">Fastest solves this month</p>
+</div>
+
+<div role="tablist" aria-label="Difficulty" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid #424a3e; border-radius: 4px; overflow: hidden">
+<button role="tab" aria-selected="false" style="height: 44px; border: 0; border-right: 1px solid #424a3e; background: transparent; color: #a3a796; font: 500 14px Inter, sans-serif">Easy</button>
+<button role="tab" aria-selected="true" style="height: 44px; border: 0; border-right: 1px solid #424a3e; background: #2b3524; color: #e9e6dc; font: 600 14px Inter, sans-serif; box-shadow: inset 0 -2px 0 #8fb07a">Medium</button>
+<button role="tab" aria-selected="false" style="height: 44px; border: 0; background: transparent; color: #a3a796; font: 500 14px Inter, sans-serif">Hard</button>
+</div>
+
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px">
+<thead>
+<tr style="text-align: left; color: #a3a796; font-size: 12px">
+<th scope="col" style="padding: 0 6px 10px 0; font-weight: 500">#</th>
+<th scope="col" style="padding: 0 6px 10px; font-weight: 500">Player</th>
+<th scope="col" style="padding: 0 6px 10px; font-weight: 500; text-align: right">Time</th>
+<th scope="col" style="padding: 0 6px 10px; font-weight: 500; text-align: right">Mistakes</th>
+<th scope="col" style="padding: 0 0 10px 6px; font-weight: 500; text-align: right">Hints</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{rows}}" as="row" hint-placeholder-count="8">
+<tr style="border-top: 1px solid #2e342b; background: {{row.bg}}">
+<td style="padding: 12px 6px 12px 0; color: #a3a796; font-family: 'Shippori Mincho', serif">{{row.rank}}</td>
+<td style="padding: 12px 6px; font-weight: {{row.fw}}">{{row.name}}<sc-if value="{{row.you}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; padding: 2px 6px; border: 1px solid #8fb07a; border-radius: 3px; font-size: 11px; color: #8fb07a">you</span></sc-if></td>
+<td style="padding: 12px 6px; text-align: right; font-family: 'Shippori Mincho', serif; font-size: 16px">{{row.time}}</td>
+<td style="padding: 12px 6px; text-align: right">{{row.mistakes}}</td>
+<td style="padding: 12px 0 12px 6px; text-align: right">{{row.hints}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+
+<section aria-labelledby="device-title" style="display: flex; flex-direction: column; gap: 12px; padding-top: 6px; border-top: 1px solid #2e342b">
+<h2 id="device-title" style="margin: 16px 0 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 20px">Hard, on this device</h2>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 16px; border: 1px dashed #424a3e; border-radius: 6px; text-align: center">
+<div aria-hidden="true" style="width: 72px; height: 72px; border-radius: 50%; background: repeating-radial-gradient(circle at 50% 50%, transparent 0 7px, rgba(143,176,122,0.25) 7px 8px); display: flex; align-items: center; justify-content: center"><div style="width: 8px; height: 8px; border-radius: 50%; background: #a3a796"></div></div>
+<p style="margin: 0; font-size: 15px; font-weight: 500">No hard puzzles solved yet</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">Finish one and your best times show here, even offline.</p>
+<a href="#" style="margin-top: 4px; display: flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 4px; background: #8fb07a; color: #121412; font-size: 14px; font-weight: 600; text-decoration: none">Play a hard puzzle</a>
+</div>
+</section>
+</main>
+
+<footer style="padding: 0 20px 24px; display: flex; justify-content: center">
+<a href="https://tinkertogether.studio" style="font-size: 12px; color: #a3a796; text-decoration: none; letter-spacing: 0.04em">Built by Tinker Together</a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() {
+const data = [['ravenink', '6:02', 0, 0], ['mossbank', '6:47', 1, 0], ['kitecat', '7:15', 0, 1], ['quietfox', '8:41', 1, 1], ['lanternfish', '9:03', 0, 0], ['p.ochre', '9:58', 2, 0], ['tidepool', '10:20', 0, 2], ['stonefruit', '11:11', 1, 1]];
+const rows = data.map((d, i) => ({
+rank: String(i + 1), name: d[0], time: d[1], mistakes: String(d[2]), hints: String(d[3]),
+you: d[0] === 'quietfox', bg: d[0] === 'quietfox' ? '#1f2a1c' : 'transparent', fw: d[0] === 'quietfox' ? '600' : '400'
+}));
+return { rows };
+}
+}
+</script>
+</body>
+</html>
