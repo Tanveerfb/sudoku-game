@@ -340,3 +340,13 @@ kept on disk, so `db push` still sees the whole shared history (dry run: up to d
 `.gitignore` now ignores `supabase/migrations/*` except `*_sudoku_*.sql`, so later fetches
 stay local. **Every Sudoku migration's name carries `_sudoku_`**, or git ignores it. What is
 already in history stays: no rewrite, the owner chose "from now on".
+
+## 2026-12-04 — Releases fast-forward `master` to `dev`; `master` protected
+
+At the first `git CPR`, `CLAUDE.md` named no release method. The owner chose
+**"Fast-forward"**: `git push origin dev:master`, no merge commit and no squash, so the two
+branches stay identical after each release and `dev` never has to merge `master` back. Offered
+instead: a squash pull request, a merge pull request. Branch protection, raised again at this
+release as the owner asked: **"Protect master"**: no force pushes, no deletion. No required
+pull request or check, so the fast-forward still lands (reverses "branch protection, not now"
+of the entry "CI gates, yes; branch protection, not now").

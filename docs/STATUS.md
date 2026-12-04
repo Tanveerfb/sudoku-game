@@ -12,15 +12,17 @@ checkpoint. History lives in [`docs/log.md`](./log.md).
 Ink and moss kit**, and the **online leaderboard, live on the shared Supabase project**
 (Brainstack's, the manager's call under the owner's delegation): anonymous sign-in on, the
 `sudoku_scores` migration applied, both public keys in `.env.local` and Vercel (Production and
-Preview). Firebase removed. Not released: production (`master` @ `137ac27`) is still the June
-build; it picks up the keys at the next `master` deploy.
-**Next:** the studio manager audits the live steps; then the owner reviews `dev` and says
-`git CPR`.
-**Blocked on:** the manager's audit; the owner's review and `git CPR`.
+Preview). Firebase removed. **Released 2026-12-04** on the owner's `git CPR`: `master`
+fast-forwarded to `dev` (the release method from now on), `master` protected. The manager's
+audit of the live steps passed.
+**Next:** finish checking the kit (Open item 4): motion on film, Android emulator and WebKit.
+**Blocked on:** nothing.
 **Don't trust:** the kit's motion has not been seen on film; nothing was checked in real
-phone engines (Android emulator, WebKit); generator timings are from Node on the PC.
+phone engines (Android emulator, WebKit); the hourly score cap has never fired; generator
+timings are from Node on the PC.
 **Live:** the owner reviews on his phone; mockups go up as Artifacts. A studio-manager session
-checks each piece before he does.
+checks each piece before he does. Returning visitors may get the June build from its old
+service worker until a hard reload.
 
 > **Things that will save a session:** in Git Bash on this PC, `cd` into the repo fails with
 > an fnm error — use absolute paths, or PowerShell after `fnm env --shell powershell |
@@ -61,7 +63,8 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
   `docs/design/components/`; values, the kit table and what the build had to decide in
   `design-system.md` and `decisions.md`. Every component is built.
 - **Gates:** `npm test`, `typecheck`, `lint`, `build` pass on Node 26.14;
-  `.github/workflows/gates.yml` runs them on every push (green on `023deca`).
+  `.github/workflows/gates.yml` runs them on every push (green through `32271f7`, per the
+  manager's audit).
 - **Fleet:** `project-rules.md`, `rules/`, `conventions.md` (3 exceptions; the third, canvas
   source as the locked record, proposed as fleet-standards#52), `decisions.md`,
   `design-system.md`, `components.md`, `data-model.md`, credential hook in `.githooks/`, skill
@@ -71,13 +74,12 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 
 ## Open items
 
-1. **Owner review of `dev`** — the preview link is in the latest commit's Vercel status. Then
-   `git CPR` releases it to `master`.
-2. **Branch protection** — owner said "not now"; raise again at that first release.
-3. **Online leaderboard: live steps done 2026-12-04**, each on the owner's go (keepalive fix
-   in Brainstack `3258c46`; history fetched; anonymous sign-in on; migration applied and read
-   back; keys set; the test row deleted). Left: the studio manager's audit; the hourly cap, not
-   yet exercised. Every later migration: `migration fetch --remote` first (the copies stay
+1. **Check production after the release** — a hard reload of the live site, a post, the
+   leaderboard (the old service worker serves the June build first).
+2. **Release method: settled** — `git CPR` fast-forwards `master` to `dev`; `master` is
+   protected (no force pushes, no deletion).
+3. **Online leaderboard: live since 2026-12-04**, each step on the owner's go, audited by the
+   studio manager. Left: the hourly cap, not yet exercised. Every later migration: `migration fetch --remote` first (the copies stay
    local and untracked), a version no other repo has used, and `_sudoku_` in its name.
 4. **Finish checking the kit:** film its motion (sheet, slips, press, loading fade); run it on
    the Android emulator and WebKit; the owner's eye on the derived light-theme lift and scrim.
@@ -87,7 +89,8 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
 
 ## Verified this checkpoint, by measurement
 
-- Gates, Node 26.14: `vitest run` 58 passed; `tsc --noEmit`, `eslint`, `npm run build` exit 0.
+- Gates, Node 26.14, at the release checkpoint: `vitest run` 58 passed; `tsc --noEmit`,
+  `eslint`, `npm run build` exit 0.
 - **The online leaderboard, live**, local `npm run dev` with the real keys: a win posted "Test
   fox" at 0:45 ("Posted as Test fox."), the leaderboard listed it first with "you", no console
   errors. Read back from the database (`db query --read-only`): RLS on, the two policies,

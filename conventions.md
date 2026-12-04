@@ -105,8 +105,10 @@ approves, desktop and 390 px.
 
 | Rule | Gap | Tracked as |
 | --- | --- | --- |
-| §SECURITY | `master` is not protected | Owner: "not now" (2026-12-04). Raised again at the first release |
 | §TESTING | The kit's motion (sheet, slips, press, loading fade) not yet checked on film | Before the owner's review of the kit |
+
+Closed at the first release, 2026-12-04: `master` protected (no force pushes, no deletion),
+on the owner's "Protect master" (`decisions.md`).
 
 Closed at adoption, 2026-12-04, and kept here only so nobody hunts for them: the move to
 `src/` and kebab-case names; the Node 26 pin; zod schemas at every storage read; the data

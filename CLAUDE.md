@@ -26,8 +26,9 @@ code** — this version (16.2) differs from training data.
 - **Repo**: `Tanveerfb/sudoku-game` (public), branches `master` and `dev`
 - **Deploys**: **multi-branch** — work on `dev` (Vercel builds a preview of each push);
   `master` auto-deploys to production, https://sudoku-game-ruddy-ten.vercel.app (Vercel team
-  `tinker-together`, project `sudoku-game`; seen in the commit status, 2026-12-04). `master` changes only on `git CPR`. Not protected (owner: "not now",
-  2026-12-04).
+  `tinker-together`, project `sudoku-game`; seen in the commit status, 2026-12-04). `master` changes only on `git CPR`, which **fast-forwards** it to `dev`
+  (`git push origin dev:master`; no merge commit, no squash; owner, 2026-12-04). Protected:
+  no force pushes, no deletion (owner, 2026-12-04).
 - **Rules**: app, ui, node, web · Options: credit, no-firebase, ai, no-trello, no-sqlite
 - **Area files**: none · **Map**: not yet
 - **Trello board**: none
@@ -128,6 +129,10 @@ Verified against `package.json` and `node_modules`, **2026-12-04**.
   it as a hook and fails where it is called from a click handler.
 - **`setState` in an effect to read the browser after hydration** — lint rejects it. Use
   `useMounted()` (`src/hooks/use-mounted.ts`) and derive the value.
+- **A Supabase migration without `_sudoku_` in its name** — `.gitignore` tracks only
+  `*_sudoku_*.sql`, so it would never reach git. The other repos' migrations that `migration
+  fetch --remote` copies in stay on disk, untracked: this repo is public, the project shared
+  (`environment.md` has the CLI's traps).
 - **A cache-first service worker for pages.** `public/sw.js` is network-first for pages and
   cache-first only for `/_next/static/`; bump `CACHE` if the cached set changes shape.
 

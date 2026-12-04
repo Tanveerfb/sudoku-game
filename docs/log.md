@@ -12,6 +12,22 @@ that entry gets `**RETIRED — <what replaced it>, commit <hash>**` as its first
 
 ---
 
+### 2026-12-04 (3rd session, release) — `git CPR`: the first release from `dev`
+
+Commits `488386b`, `210743f`, `49321e0`, `32271f7`, `6f04e17` and this one, then `master`
+fast-forwarded from `137ac27` (the June build). Gates, Node 26.14: `vitest run` 58 passed;
+`tsc --noEmit`, `eslint`, `npm run build` exit 0.
+
+- **Release method:** `CLAUDE.md` named none, so the owner was asked: **"Fast-forward"**
+  (`git push origin dev:master`). Offered instead: a squash pull request or a merge pull
+  request. Recorded in the *Deploys* line and `decisions.md`; the old line moved to
+  `docs/record/root.md`.
+- **Branch protection**, raised again as he asked at adoption: **"Protect master"**: no force
+  pushes, no deletion; no required pull request, so the fast-forward still lands. The gap's
+  row left `conventions.md`'s open table.
+- `CLAUDE.md` gained the `_sudoku_` migration-name trap under *Things to avoid*.
+- No skill proposals: nothing this session was done twice.
+
 ### 2026-12-04 (3rd session, last) — The online leaderboard goes live on Supabase
 
 Commits `488386b`, `210743f` and the docs commit after them, on `dev`. The studio manager

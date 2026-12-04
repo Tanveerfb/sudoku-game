@@ -35,6 +35,11 @@ first (`project-rules.md` §DOCS). Never auto-loaded.
 
 ## Project identity
 
+**Replaced 2026-12-04** (first release: fast-forward chosen, `master` protected):
+
+- `tinker-together`, project `sudoku-game`; seen in the commit status, 2026-12-04). `master` changes only on `git CPR`. Not protected (owner: "not now",
+  2026-12-04).
+
 **Replaced 2026-12-04** (Firebase option dropped):
 
 - **Rules**: app, ui, node, web · Options: credit, firebase, ai, no-trello, no-sqlite
