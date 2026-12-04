@@ -9,13 +9,13 @@ checkpoint. History lives in [`docs/log.md`](./log.md).
 
 **State:** on the fleet standard (v4.1.0) since 2026-12-04. `dev` holds the tidy-up: code in
 `src/games/sudoku/`, Node 26, zod, 48 Vitest tests, the non-visual bugs fixed. Motif locked:
-**Japandi — Ink and moss**, dark first; its tokens are in `src/styles/globals.css` and the
-app opens dark, but the components still carry their old hard-coded greys, so the look is
-mixed until the component round. Not released: production (`master` @ `137ac27`) is still
-the June build.
-**Next:** Open item 4 — the component round, on the owner's say-so.
-**Blocked on:** the owner for items 1, 3 and 4 (review of `dev`, Firebase setup, the
-component round).
+**Japandi — Ink and moss**, dark first; tokens in `src/styles/globals.css`, the app opens
+dark, and the **component kit is designed and locked** (`docs/design/components/`). None of
+the kit is built: the components still carry their old greys, so the look is mixed. Not
+released: production (`master` @ `137ac27`) is still the June build.
+**Next:** Open item 4 — build the locked kit, on the owner's say-so.
+**Blocked on:** the owner for items 1, 3 and 4 (review of `dev`, Firebase setup, the go to
+build).
 **Don't trust:** generator timings are from Node on the PC, not a phone. Nothing was checked
 in real phone engines (Android emulator, WebKit).
 **Live:** the owner reviews on his phone; mockups go up as Artifacts. A studio-manager session
@@ -64,13 +64,13 @@ leaderboard. It will join Tinker Arcade, the owner's planned app for all his gam
    `australia-southeast1`, anonymous auth on, web config into `.env.local` and Vercel,
    `src/lib/env.ts`, `.env.example`, `environment.md`, `firestore.rules` (validated, deployed
    on his go, read back).
-4. **Component round** (§SHADCN) — the core kit and the signature component (the board) in
-   Ink and moss, two or three options each, all states, desktop and phone, as Artifacts. The
-   locked mockup already settles the phone layout (52 px keys, scalable notes, no keyboard
-   hint on phones), the nickname sheet, the leaderboard and the credit placement; board cells
-   as real buttons with labels.
-5. **Build the look and the online leaderboard** from the locked designs; `error.tsx` with
-   it.
+4. **Build the locked kit** (`design-system.md` → *Component kit*): the ink-brush board with
+   cells as real labelled buttons, ink-rule keys, moss-slab buttons, the bottom sheet, paper
+   slips, brushed tabs (with the confirm before switching games), the brushed header and
+   lists, ensō empty states; the phone layout and credit from the locked mockup. Seen at
+   390, 360 and desktop, then on the Android emulator and WebKit.
+5. **The online leaderboard** on the built kit (nickname at a win, Firestore); `error.tsx`
+   with it.
 6. **AI features** — the owner wants some later; `ai-setup` then. Not this round.
 
 ---

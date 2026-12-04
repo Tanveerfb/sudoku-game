@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Board options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 640px; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 40px; background-color: #121412; background-image: repeating-linear-gradient(0deg, rgba(233,230,220,0.025) 0 1px, transparent 1px 10px); color: #e9e6dc; font-family: Inter, system-ui, sans-serif">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 30px">The board</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">The signature component. Each option shows every cell state, then a full board with row 5, column 2 selected.</p>
+</div>
+
+<sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column; gap: 16px; padding-top: 24px; border-top: 1px solid #2e342b">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 22px">{{o.title}}</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">{{o.blurb}}</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 10px">
+<sc-for list="{{o.states}}" as="s" hint-placeholder-count="10">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div style="padding: 6px; background: {{o.stateGround}}; border-radius: {{o.stateGroundRadius}}">
+<button aria-label="{{s.label}}" style="position: relative; width: 56px; height: 56px; padding: 0; display: flex; align-items: center; justify-content: center; border: {{s.border}}; border-radius: {{s.radius}}; background: {{s.bg}}; color: {{s.fg}}; box-shadow: {{s.shadow}}; outline: {{s.outline}}; outline-offset: {{s.outlineOffset}}; font-family: 'Shippori Mincho', serif; font-weight: {{s.fw}}; font-size: 27px; text-decoration: {{s.td}}; text-underline-offset: 5px">
+<sc-if value="{{s.hasNotes}}" hint-placeholder-val="{{ false }}"><span style="width: 100%; height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; font: 500 11px Inter, sans-serif; color: #a3a796"><span>1</span><span></span><span>3</span><span></span><span></span><span></span><span>7</span><span></span><span></span></span></sc-if>
+{{s.v}}
+<sc-if value="{{s.dot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #8fb07a"></span></sc-if>
+</button>
+</div>
+<span style="font-size: 12px; color: #a3a796; text-align: center">{{s.name}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap">
+<div style="position: relative; padding: 12px; background: radial-gradient(120% 90% at 50% 40%, rgba(143,176,122,0.07), transparent 72%)">
+<div role="grid" aria-label="Sudoku board" style="position: relative; width: 288px; height: 288px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: {{o.boxGap}}; padding: {{o.boardPad}}; box-sizing: border-box; border: {{o.boardBorder}}; border-radius: {{o.boardRadius}}; background: {{o.boardBg}}; box-shadow: 0 24px 60px rgba(0,0,0,0.45)">
+<sc-for list="{{o.boxes}}" as="b" hint-placeholder-count="9">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: {{o.cellGap}}; border: {{o.boxBorder}}">
+<sc-for list="{{b.cells}}" as="c" hint-placeholder-count="9">
+<span style="display: flex; align-items: center; justify-content: center; border-right: {{c.br}}; border-bottom: {{c.bb}}; border-radius: {{c.radius}}; background: {{c.bg}}; color: {{c.fg}}; box-shadow: {{c.shadow}}; font-family: 'Shippori Mincho', serif; font-weight: {{c.fw}}; font-size: 16px; text-decoration: {{c.td}}; text-underline-offset: 3px">{{c.v}}</span>
+</sc-for>
+</div>
+</sc-for>
+<sc-if value="{{o.brush}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" viewBox="0 0 300 300" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none">
+<path d="M101 3 C99 60 103 120 100 180 C98 230 102 270 100 297" fill="none" stroke="#7d8875" stroke-width="3.2" stroke-linecap="round"></path>
+<path d="M200 4 C202 70 198 130 201 190 C203 240 199 275 200 296" fill="none" stroke="#7d8875" stroke-width="2.6" stroke-linecap="round"></path>
+<path d="M3 100 C60 102 130 98 190 101 C240 103 275 99 297 100" fill="none" stroke="#7d8875" stroke-width="2.8" stroke-linecap="round"></path>
+<path d="M4 200 C70 198 140 203 200 199 C250 197 280 201 296 200" fill="none" stroke="#7d8875" stroke-width="3.4" stroke-linecap="round"></path>
+<path d="M4 6 C80 2 220 5 295 4 C298 80 296 220 297 295 C220 298 80 296 5 297 C2 220 4 80 4 6" fill="none" stroke="#8b9683" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</sc-if>
+</div>
+</div>
+<div style="flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5; color: #a3a796">
+<p style="margin: 0; color: #e9e6dc; font-weight: 500">Light, same option</p>
+<div style="display: flex; gap: 6px; padding: 10px; background: #f1eee6; border-radius: 6px">
+<sc-for list="{{o.light}}" as="s" hint-placeholder-count="4">
+<span style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: {{s.border}}; border-radius: {{s.radius}}; background: {{s.bg}}; color: {{s.fg}}; box-shadow: {{s.shadow}}; font-family: 'Shippori Mincho', serif; font-weight: {{s.fw}}; font-size: 22px; text-decoration: {{s.td}}; text-underline-offset: 4px">{{s.v}}</span>
+</sc-for>
+</div>
+<p style="margin: 0">{{o.note}}</p>
+</div>
+</div>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":2300}}'>
+class Component extends DCLogic {
+renderVals() {
+const D = { cell: '#1a1d19', peer: '#22271f', same: '#2c2c22', sel: '#2b3524', line: '#2e342b', box: '#6a7563', ink: '#e9e6dc', muted: '#a3a796', moss: '#8fb07a', wrong: '#e8957f', stone: '#20241e', stonePeer: '#272c23' };
+const L = { cell: '#fbfaf6', peer: '#eeeadf', sel: '#e0e8d3', line: '#ddd6c6', ink: '#1f211c', moss: '#476638', wrong: '#a3402b', stone: '#f8f6ef' };
+const kinds = ['empty', 'clue', 'player', 'wrong', 'notes', 'selected', 'peer', 'same', 'focus', 'hinted'];
+const names = { empty: 'Empty', clue: 'Clue', player: 'Your number', wrong: 'Wrong', notes: 'Notes', selected: 'Selected', peer: 'Same row / box', same: 'Same number', focus: 'Keyboard focus', hinted: 'From a hint' };
+const vals = { empty: '', clue: '5', player: '4', wrong: '8', notes: '', selected: '2', peer: '', same: '2', focus: '9', hinted: '6' };
+const look = (opt, k, P) => {
+const base = opt === 'B' ? (P === D ? D.stone : L.stone) : P.cell;
+const s = { bg: base, fg: P.ink, fw: '700', td: 'none', shadow: 'none', outline: '0', outlineOffset: '0', radius: opt === 'B' ? '7px' : '0', border: opt === 'B' ? '0' : '1px solid ' + P.line, dot: false, hasNotes: false };
+if (k === 'player' || k === 'selected' || k === 'same' || k === 'hinted') { s.fg = P.moss; s.fw = '500'; }
+if (k === 'wrong') { s.fg = P.wrong; s.fw = '500'; s.td = 'underline wavy ' + P.wrong; }
+if (k === 'notes') s.hasNotes = true;
+if (k === 'peer') s.bg = opt === 'B' ? (P === D ? D.stonePeer : P.peer) : P.peer;
+if (k === 'same') s.bg = P === D ? D.same : '#ece4cc';
+if (k === 'selected') {
+s.bg = P.sel;
+if (opt === 'A') s.shadow = 'inset 0 0 0 2px ' + P.moss;
+if (opt === 'B') s.shadow = 'inset 0 0 0 2px ' + P.moss + ', 0 0 0 3px rgba(143,176,122,0.18)';
+if (opt === 'C') { s.bg = P.cell; s.radius = '50%'; s.shadow = 'inset 0 0 0 2px ' + P.moss + ', inset 0 0 0 6px ' + P.sel; }
+}
+if (k === 'focus') { s.outline = '2px dashed ' + P.ink; s.outlineOffset = opt === 'B' ? '2px' : '-6px'; }
+if (k === 'hinted') s.dot = true;
+return s;
+};
+const P0 = [[5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],[8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],[0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]];
+const S0 = [[5,3,4,6,7,8,9,1,2],[6,7,2,1,9,5,3,4,8],[1,9,8,3,4,2,5,6,7],[8,5,9,7,6,1,4,2,3],[4,2,6,8,5,3,7,9,1],[7,1,3,9,2,4,8,5,6],[9,6,1,5,3,7,2,8,4],[2,8,7,4,1,9,6,3,5],[3,4,5,2,8,6,1,7,9]];
+const player = { '0,2': 4, '1,1': 5, '2,0': 1, '4,1': 2, '3,1': 5, '7,2': 7, '2,5': 2, '5,6': 8 };
+const boardFor = (opt) => {
+const boxes = [];
+for (let br = 0; br < 3; br++) for (let bc = 0; bc < 3; bc++) {
+const cells = [];
+for (let ir = 0; ir < 3; ir++) for (let ic = 0; ic < 3; ic++) {
+const r = br * 3 + ir, c = bc * 3 + ic;
+const clue = P0[r][c], pv = player[r + ',' + c] || 0, v = clue || pv;
+const isSel = r === 4 && c === 1;
+const peer = r === 4 || c === 1 || (br === 1 && bc === 0);
+const k = isSel ? 'selected' : !clue && pv && pv !== S0[r][c] ? 'wrong' : v === 2 && v ? 'same' : clue ? 'clue' : pv ? 'player' : peer ? 'peer' : 'empty';
+const s = look(opt, k, D);
+if (peer && (k === 'clue' || k === 'player' || k === 'wrong')) s.bg = opt === 'B' ? D.stonePeer : D.peer;
+cells.push({ v: v ? String(v) : '', bg: s.bg, fg: s.fg, fw: s.fw, td: s.td, shadow: s.shadow, radius: opt === 'B' ? '4px' : (opt === 'C' && isSel ? '50%' : '0'), br: opt === 'B' || ic === 2 ? '0' : '1px solid ' + D.line, bb: opt === 'B' || ir === 2 ? '0' : '1px solid ' + D.line });
+}
+boxes.push({ cells });
+}
+return boxes;
+};
+const mk = (opt, title, blurb, note, layout) => ({
+title, blurb, note, ...layout,
+states: kinds.map((k) => ({ ...look(opt, k, D), v: vals[k], name: names[k], label: names[k] + (vals[k] ? ', ' + vals[k] : '') })),
+light: ['clue', 'player', 'wrong', 'selected'].map((k) => ({ ...look(opt, k, L), v: vals[k] || '' })),
+boxes: boardFor(opt), brush: opt === 'C'
+});
+return {
+options: [
+mk('A', 'A · Raked frame', 'The locked mockup, tidied. Flush cells, firm 3×3 lines, the board lifted off the raked ground on a moss wash. Selected = moss ring.', 'Quietest and most familiar; easiest to scan at speed.', { stateGround: 'transparent', stateGroundRadius: '0', boxGap: '0', cellGap: '0', boardPad: '0', boardBorder: '2px solid #6a7563', boardRadius: '0', boardBg: '#1a1d19', boxBorder: '1px solid #6a7563' }),
+mk('B', 'B · Stepping stones', 'Each cell is a stone; the 3×3 boxes are separated by raked gravel, not lines. Selected = moss ring with a soft halo.', 'Most distinctive; the gaps cost a little width on a phone (cells about 2 px smaller).', { stateGround: 'repeating-linear-gradient(0deg, rgba(233,230,220,0.05) 0 1px, transparent 1px 5px)', stateGroundRadius: '8px', boxGap: '7px', cellGap: '2px', boardPad: '6px', boardBorder: '0', boardRadius: '10px', boardBg: 'repeating-linear-gradient(0deg, rgba(233,230,220,0.05) 0 1px, #121412 1px 6px)', boxBorder: '0' }),
+mk('C', 'C · Ink brush', 'Thin cell lines; the 3×3 boxes and the edge are hand-brushed ink strokes. Selected = an ensō, a moss circle drawn round the number.', 'Most expressive; the brush strokes are one drawing, so they stay crisp at any size.', { stateGround: 'transparent', stateGroundRadius: '0', boxGap: '0', cellGap: '0', boardPad: '0', boardBorder: '0', boardRadius: '0', boardBg: '#1a1d19', boxBorder: '0' })
+]
+};
+}
+}
+</script>
+</body>
+</html>

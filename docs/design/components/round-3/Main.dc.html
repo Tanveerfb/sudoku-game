@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Header options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 640px; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 40px; background-color: #121412; background-image: repeating-linear-gradient(0deg, rgba(233,230,220,0.025) 0 1px, transparent 1px 10px); color: #e9e6dc; font-family: Inter, system-ui, sans-serif">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 30px">Header and navigation</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">Each option on a phone (on the game, and on the leaderboard as the current page), then on desktop. The current page always carries the brushed moss stroke from the tabs.</p>
+</div>
+
+<sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px; border-top: 1px solid #2e342b">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 22px">{{o.title}}</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">{{o.blurb}}</p>
+</div>
+<sc-for list="{{o.bars}}" as="b" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #a3a796">{{b.caption}}</span>
+<header style="width: {{b.width}}; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; border-bottom: {{o.line}}; background: {{o.bg}}">
+<a href="#" style="position: relative; display: flex; align-items: center; height: 44px; padding-bottom: {{o.titlePad}}; font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 22px; color: #e9e6dc; text-decoration: none">Sudoku<sc-if value="{{o.titleBrush}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 100 8" preserveAspectRatio="none" style="position: absolute; left: 0; right: -4px; bottom: 6px; width: calc(100% + 4px); height: 6px"><path d="M2 5 C30 2 70 6 98 3" fill="none" stroke="#8b9683" stroke-width="3" stroke-linecap="round"></path></svg></sc-if></a>
+<nav style="display: flex; align-items: center; gap: 2px">
+<sc-for list="{{b.links}}" as="l" hint-placeholder-count="3">
+<a href="#" aria-current="{{l.current}}" aria-label="{{l.aria}}" style="position: relative; display: flex; align-items: center; gap: 6px; height: 44px; min-width: 44px; justify-content: center; padding: 0 {{l.padX}}; color: {{l.color}}; font-size: 14px; font-weight: {{l.weight}}; text-decoration: none; border: {{l.border}}; border-radius: 4px; outline: {{l.outline}}; outline-offset: 1px">
+<sc-if value="{{l.icon}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="{{l.path}}"></path></svg></sc-if>
+{{l.text}}
+<sc-if value="{{l.on}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 100 8" preserveAspectRatio="none" style="position: absolute; left: 8px; right: 8px; bottom: 4px; width: calc(100% - 16px); height: 6px"><path d="M2 5 C25 2 60 6 98 3" fill="none" stroke="#8fb07a" stroke-width="3.2" stroke-linecap="round"></path></svg></sc-if>
+</a>
+</sc-for>
+</nav>
+</header>
+</div>
+</sc-for>
+<sc-if value="{{o.sheet}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #a3a796">Phone · Menu opened (bottom sheet)</span>
+<div style="width: 358px; box-sizing: border-box; padding: 12px 18px 18px; background: #1b1e1a; border-radius: 14px 14px 0 0; display: flex; flex-direction: column; gap: 2px">
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: #656b5f; margin-bottom: 8px"></span>
+<a href="#" style="height: 48px; display: flex; align-items: center; color: #e9e6dc; text-decoration: none; font-size: 15px; border-bottom: 1px solid #2e342b">Activity · 3</a>
+<a href="#" style="height: 48px; display: flex; align-items: center; color: #e9e6dc; text-decoration: none; font-size: 15px; border-bottom: 1px solid #2e342b">Leaderboard</a>
+<a href="#" style="height: 48px; display: flex; align-items: center; color: #e9e6dc; text-decoration: none; font-size: 15px; border-bottom: 1px solid #2e342b">How to play</a>
+<button style="height: 48px; display: flex; align-items: center; justify-content: space-between; border: 0; background: transparent; color: #e9e6dc; font: 400 15px Inter, sans-serif; padding: 0">Light mode<span style="font-size: 13px; color: #a3a796">Off</span></button>
+</div>
+</div>
+</sc-if>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #a3a796">{{o.note}}</p>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":1750}}'>
+class Component extends DCLogic {
+renderVals() {
+const P = {
+log: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+trophy: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3',
+sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+menu: 'M4 7h16M4 12h16M4 17h16'
+};
+const link = (text, path, opts) => ({ text, path, icon: !!path, current: opts.on ? 'page' : 'false', aria: opts.aria || '', on: !!opts.on, color: opts.on ? '#e9e6dc' : '#a3a796', weight: opts.on ? '600' : '500', padX: text ? '10px' : '0', border: opts.border || '0', outline: opts.focus ? '2px solid #8fb07a' : '0' });
+const theme = link('', P.sun, { aria: 'Switch to light mode' });
+const A = (on, focus, wide) => [link('Activity', wide ? P.log : '', { on: false, focus }), link('Leaderboard', wide ? P.trophy : '', { on }), theme];
+const B = (on, focus, wide) => [link(wide ? 'Activity' : '', P.log, { aria: wide ? '' : 'Activity', focus }), link(wide ? 'Leaderboard' : '', P.trophy, { on, aria: wide ? '' : 'Leaderboard' }), theme];
+const C = (on, focus, wide) => wide ? A(on, focus, true) : [link('Menu', P.menu, { focus, border: '1px solid #656b5f' })];
+return { options: [
+{ title: 'A · Plain bar', blurb: 'Title left, words right, theme switch last, a thin line under it. Everything one tap away.', note: 'Fits 390 px with nothing hidden; the theme switch is icon-only with a label for screen readers.', line: '1px solid #2e342b', bg: 'transparent', titleBrush: false, titlePad: '0', sheet: false,
+bars: [{ caption: 'Phone · game · keyboard focus on Activity', width: '358px', links: A(false, true, false) }, { caption: 'Phone · on the leaderboard', width: '358px', links: A(true, false, false) }, { caption: 'Desktop', width: '576px', links: A(false, false, true) }] },
+{ title: 'B · Brushed mark', blurb: 'No bar or line: the raked ground runs under it. The title carries a brush stroke; on a phone the links are icons, with words beside them on desktop.', note: 'Quietest. Phone icons are labelled for screen readers and show a tooltip; a log icon and a cup are not universal, so the words come back on wider screens.', line: '0', bg: 'transparent', titleBrush: true, titlePad: '6px', sheet: false,
+bars: [{ caption: 'Phone · game · keyboard focus on Activity', width: '358px', links: B(false, true, false) }, { caption: 'Phone · on the leaderboard', width: '358px', links: B(true, false, false) }, { caption: 'Desktop', width: '576px', links: B(false, false, true) }] },
+{ title: 'C · Menu sheet', blurb: 'On a phone just the title and a Menu button; the menu opens in the bottom sheet with Activity, Leaderboard, How to play and the theme. Desktop shows A’s bar.', note: 'Most room for the board on a phone; one more tap to reach anything.', line: '1px solid #2e342b', bg: 'transparent', titleBrush: false, titlePad: '0', sheet: true,
+bars: [{ caption: 'Phone · game · keyboard focus on Menu', width: '358px', links: C(false, true, false) }, { caption: 'Desktop', width: '576px', links: C(false, false, true) }] }
+] };
+}
+}
+</script>
+</body>
+</html>

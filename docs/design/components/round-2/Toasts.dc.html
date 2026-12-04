@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toast options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 640px; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 40px; background-color: #121412; background-image: repeating-linear-gradient(0deg, rgba(233,230,220,0.025) 0 1px, transparent 1px 10px); color: #e9e6dc; font-family: Inter, system-ui, sans-serif">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 30px">Toasts</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">The three messages the game sends: a mistake with its reason, a solve, and a hint. Each is also kept in the Activity log. Screen readers hear them as they arrive.</p>
+</div>
+
+<sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px; border-top: 1px solid #2e342b">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 22px">{{o.title}}</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">{{o.blurb}}</p>
+</div>
+<sc-for list="{{o.toasts}}" as="t" hint-placeholder-count="3">
+<div role="status" style="display: flex; align-items: flex-start; gap: 12px; padding: {{o.pad}}; background: {{o.bg}}; border: {{o.border}}; border-radius: {{o.radius}}; box-shadow: {{o.shadow}}; position: relative">
+<span aria-hidden="true" style="flex: none; width: 22px; height: 22px; margin-top: 1px; display: flex; align-items: center; justify-content: center; color: {{t.color}}">
+<sc-if value="{{t.isMistake}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg></sc-if>
+<sc-if value="{{t.isSolved}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2" fill="currentColor"></circle></svg></sc-if>
+<sc-if value="{{t.isHint}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"></path></svg></sc-if>
+</span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+<p style="margin: 0; font-size: 15px; line-height: 1.4; font-weight: 500; font-family: {{t.font}}">{{t.message}}</p>
+<p style="margin: 0; font-size: 13px; color: #a3a796">{{t.detail}}</p>
+<sc-if value="{{o.brushLine}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 200 6" preserveAspectRatio="none" style="width: 140px; height: 6px; margin-top: 4px"><path d="M2 3 C50 1 120 5 198 2" fill="none" stroke="{{t.color}}" stroke-width="2.5" stroke-linecap="round"></path></svg></sc-if>
+</div>
+<sc-if value="{{o.closeBtn}}" hint-placeholder-val="{{ true }}"><button aria-label="Dismiss" style="flex: none; width: 44px; height: 44px; margin: -10px -10px -10px 0; border: 0; background: transparent; color: #a3a796; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></sc-if>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #a3a796">{{o.note}}</p>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":1550}}'>
+class Component extends DCLogic {
+renderVals() {
+const toasts = (serif) => [
+{ isMistake: true, isSolved: false, isHint: false, color: '#e8957f', message: 'There’s already a 5 in this row and 3×3 box.', detail: '1 mistake so far.', font: 'Inter, sans-serif' },
+{ isMistake: false, isSolved: true, isHint: false, color: '#8fb07a', message: 'Puzzle solved.', detail: '12:48 · 0 mistakes · 1 hint', font: serif ? "'Shippori Mincho', serif" : 'Inter, sans-serif' },
+{ isMistake: false, isSolved: false, isHint: true, color: '#a3a796', message: 'Hint: row 3, column 7 is 5.', detail: '2 hints left.', font: 'Inter, sans-serif' }
+];
+return { options: [
+{ title: 'A · Top card', blurb: 'A small card drops in at the top centre over the header, stays 4 seconds, and has a dismiss button.', note: 'Familiar; covers the header briefly, never the board.', pad: '12px 14px', bg: '#1b1e1a', border: '1px solid #2e342b', radius: '8px', shadow: '0 12px 30px rgba(0,0,0,0.45)', brushLine: false, closeBtn: true, toasts: toasts(false) },
+{ title: 'B · Paper slip', blurb: 'A slip slides out from under the header edge, square-cornered, with a short brush stroke in the message’s colour. The solve message is set in the serif.', note: 'Ties the messages to the ink-brush board; same placement as A.', pad: '14px 16px', bg: '#1b1e1a', border: '0', radius: '0 0 6px 6px', shadow: '0 14px 30px rgba(0,0,0,0.5)', brushLine: true, closeBtn: true, toasts: toasts(true) },
+{ title: 'C · Whisper line', blurb: 'No overlay at all: one quiet line under the board replaces the last one and fades after 6 seconds. Nothing covers the game; the Activity log keeps them all.', note: 'Calmest; easiest to miss, so a mistake also briefly marks the cell (wavy underline already does).', pad: '10px 2px', bg: 'transparent', border: '0', radius: '0', shadow: 'none', brushLine: false, closeBtn: false, toasts: toasts(false) }
+] };
+}
+}
+</script>
+</body>
+</html>

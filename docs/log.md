@@ -12,9 +12,21 @@ that entry gets `**RETIRED — <what replaced it>, commit <hash>**` as its first
 
 ---
 
-### 2026-12-04 (2nd session) — motif: Ink and moss, then tokens
+### 2026-12-04 (2nd session) — motif: Ink and moss, tokens, the component kit
 
-Commits `25474d6` (motif) and the tokens commit after it, on `dev`, pushed; preview only.
+Commits `25474d6` (motif), `fa6d857` (tokens) and the kit commit after them, on `dev`,
+pushed; preview only.
+
+**Component round** (owner: "Start component round"), three rounds on Design canvases, three
+options per component in every state, picks asked one at a time: round 1 board C Ink brush,
+keys C Ink rule, buttons A Moss slab; round 2 dialogs B bottom sheet, toasts B paper slip,
+difficulty/tabs C brushed tabs, input B brushed line, plus his yes to confirming before a
+mid-game switch; round 3 header B brushed mark (over the recommended plain bar), lists B
+brushed list (over the recommended two-line rows; name and time only), empty B ensō. Each
+round's source copied to `docs/design/components/round-N/` with a README of picks. Token
+`brush` added (`#8b9683` / `#6f6a5a`, 5.50 and 5.18:1 on cells). `design-system.md` gains
+the kit table; signature elements now name the ink-brush board and ensō (ripples kept for
+the solved moment only). No component built yet.
 
 **Tokens** (owner: "Do tokens next"): contrast checked exactly by a script — every text pair
 passed (lowest 5.13:1, moss on cell-same, light), but `line-strong` (control outlines) was

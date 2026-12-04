@@ -88,7 +88,7 @@ and read back (§FIREBASE). The leaderboard is not content for crawlers, which i
 | --- | --- | --- |
 | §RUNTIME (node, web) | No `src/lib/env.ts`, no `.env.example`: there are no variables yet | With the Firebase config (STATUS open items) |
 | §SECURITY | `master` is not protected | Owner: "not now" (2026-12-04). Raised again at the first release |
-| §STYLING, §SHADCN | Tokens set 2026-12-04, but the components still use raw Tailwind palette classes (`gray-*`, `blue-*`), inline `style` objects and the stock shadcn shapes, so the app shows the new palette only where shadcn's names reach | The component round, on the owner's say-so |
+| §STYLING, §SHADCN | Tokens set and the kit designed (2026-12-04), but the components still use raw Tailwind palette classes (`gray-*`, `blue-*`), inline `style` objects and the stock shadcn shapes | Building the locked kit (`docs/design/components/`), on the owner's say-so |
 | §QOL, §SHADCN | Board cells are clickable `div`s: no keyboard focus, no accessible names | With the phone-layout mockup |
 | §FORMS (web) | No `error.tsx` | With the online leaderboard, the first code that can fail at a network call |
 | §DOCS | No `environment.md` | When the Firebase variables land |

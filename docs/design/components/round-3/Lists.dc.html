@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>List options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 640px; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 40px; background-color: #121412; background-image: repeating-linear-gradient(0deg, rgba(233,230,220,0.025) 0 1px, transparent 1px 10px); color: #e9e6dc; font-family: Inter, system-ui, sans-serif">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 30px">Lists</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">The online leaderboard (your row marked), the activity log, and your best-time card, at phone width. One pattern for all three in each option.</p>
+</div>
+
+<sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column; gap: 16px; padding-top: 24px; border-top: 1px solid #2e342b">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 22px">{{o.title}}</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">{{o.blurb}}</p>
+</div>
+<div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start">
+
+<div style="width: 358px; display: flex; flex-direction: column">
+<span style="font-size: 12px; color: #a3a796; margin-bottom: 6px">Leaderboard · medium</span>
+<sc-if value="{{o.isTable}}" hint-placeholder-val="{{ true }}">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px">
+<thead><tr style="text-align: left; font-size: 12px; color: #a3a796"><th scope="col" style="padding: 0 6px 8px 0; font-weight: 500">#</th><th scope="col" style="padding: 0 6px 8px; font-weight: 500">Player</th><th scope="col" style="padding: 0 6px 8px; font-weight: 500; text-align: right">Time</th><th scope="col" style="padding: 0 6px 8px; font-weight: 500; text-align: right">Mistakes</th><th scope="col" style="padding: 0 0 8px 6px; font-weight: 500; text-align: right">Hints</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<tr style="border-top: 1px solid #2e342b; background: {{r.bg}}"><td style="padding: 11px 6px 11px 0; color: #a3a796; font-family: 'Shippori Mincho', serif">{{r.rank}}</td><td style="padding: 11px 6px; font-weight: {{r.fw}}">{{r.name}}<sc-if value="{{r.you}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 6px; padding: 1px 6px; border: 1px solid #8fb07a; border-radius: 3px; font-size: 11px; color: #8fb07a">you</span></sc-if></td><td style="padding: 11px 6px; text-align: right; font-family: 'Shippori Mincho', serif; font-size: 16px">{{r.time}}</td><td style="padding: 11px 6px; text-align: right">{{r.mistakes}}</td><td style="padding: 11px 0 11px 6px; text-align: right">{{r.hints}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</sc-if>
+<sc-if value="{{o.isList}}" hint-placeholder-val="{{ false }}">
+<ol style="margin: 0; padding: 0; list-style: none">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<li style="position: relative; display: flex; align-items: center; gap: 12px; padding: {{o.rowPad}}; background: {{r.bg}}">
+<span style="width: {{o.rankW}}; flex: none; font-family: 'Shippori Mincho', serif; font-size: {{o.rankSize}}; color: {{r.rankColor}}">{{r.rank}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: {{r.fw}}; font-size: 15px">{{r.name}}<sc-if value="{{r.you}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 6px; padding: 1px 6px; border: 1px solid #8fb07a; border-radius: 3px; font-size: 11px; color: #8fb07a">you</span></sc-if></span>
+<sc-if value="{{o.twoLine}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #a3a796">{{r.detail}}</span></sc-if>
+</span>
+<span style="font-family: 'Shippori Mincho', serif; font-size: {{o.timeSize}}">{{r.time}}</span>
+<sc-if value="{{o.brushSep}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 300 4" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 4px"><path d="M2 2 C80 3 200 1 298 2.5" fill="none" stroke="#2e342b" stroke-width="1.6" stroke-linecap="round"></path></svg></sc-if>
+</li>
+</sc-for>
+</ol>
+</sc-if>
+</div>
+
+<div style="flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #a3a796">Activity log</span>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+<sc-for list="{{log}}" as="l" hint-placeholder-count="3">
+<li style="display: flex; gap: 8px; align-items: flex-start; padding: 9px 0; border-top: {{o.logLine}}; font-size: 13px; line-height: 1.4"><span aria-hidden="true" style="flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: {{l.color}}"></span><span style="flex: 1">{{l.text}}</span><span style="flex: none; font-family: 'Shippori Mincho', serif; color: #a3a796">{{l.at}}</span></li>
+</sc-for>
+</ul>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #a3a796">Your best · hard</span>
+<div style="position: relative; padding: {{o.cardPad}}; background: {{o.cardBg}}; border: {{o.cardBorder}}; border-radius: 6px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 34px; line-height: 1">12:48</span>
+<sc-if value="{{o.cardBrush}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 100 8" preserveAspectRatio="none" style="width: 96px; height: 7px"><path d="M2 5 C30 2 70 6 98 3" fill="none" stroke="#8fb07a" stroke-width="3" stroke-linecap="round"></path></svg></sc-if>
+<span style="font-size: 13px; color: #a3a796">0 mistakes · 1 hint · 3 Dec</span>
+</div>
+</div>
+</div>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #a3a796">{{o.note}}</p>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":2700}}'>
+class Component extends DCLogic {
+renderVals() {
+const data = [['ravenink', '6:02', 0, 0], ['mossbank', '6:47', 1, 0], ['kitecat', '7:15', 0, 1], ['quietfox', '8:41', 1, 1], ['lanternfish', '9:03', 0, 0]];
+const rows = data.map((d, i) => {
+const you = d[0] === 'quietfox';
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+return { rank: String(i + 1), name: d[0], time: d[1], mistakes: String(d[2]), hints: String(d[3]), you, bg: you ? '#1f2a1c' : 'transparent', fw: you ? '600' : '400', rankColor: i < 3 ? '#8fb07a' : '#a3a796', detail: plural(d[2], 'mistake') + ' · ' + plural(d[3], 'hint') };
+});
+const log = [
+{ color: '#e8957f', text: 'There’s already a 5 in this row and 3×3 box.', at: '02:14' },
+{ color: '#a3a796', text: 'Hint: row 3, column 7 is 5.', at: '05:40' },
+{ color: '#8fb07a', text: 'Puzzle solved.', at: '08:41' }
+];
+return { rows, log, options: [
+{ title: 'A · Ruled table', blurb: 'A real table with column heads and thin rules; your row tinted and marked. The log and card follow the same thin rules.', note: 'Easiest to compare numbers down a column; five columns are tight at 390 px but fit.', isTable: true, isList: false, logLine: '1px solid #2e342b', cardPad: '14px', cardBg: '#1b1e1a', cardBorder: '1px solid #2e342b', cardBrush: false, rowPad: '0', rankW: '0', rankSize: '14px', timeSize: '16px', twoLine: false, brushSep: false },
+{ title: 'B · Brushed list', blurb: 'One line per player with faint brushed separators instead of rules; the top three ranks in moss. Name and time only.', note: 'Calmest; mistakes and hints are not shown in the list at all.', isTable: false, isList: true, logLine: '0', cardPad: '4px 0', cardBg: 'transparent', cardBorder: '0', cardBrush: true, rowPad: '12px 2px', rankW: '22px', rankSize: '16px', timeSize: '18px', twoLine: false, brushSep: true },
+{ title: 'C · Two-line rows', blurb: 'Each player gets two lines: name, then mistakes and hints underneath; a large serif rank and time. Made for a phone.', note: 'Keeps every number without columns; rows are taller, so fewer fit per screen.', isTable: false, isList: true, logLine: '1px solid #2e342b', cardPad: '14px', cardBg: '#1b1e1a', cardBorder: '1px solid #2e342b', cardBrush: false, rowPad: '12px 4px', rankW: '30px', rankSize: '24px', timeSize: '22px', twoLine: true, brushSep: false }
+] };
+}
+}
+</script>
+</body>
+</html>

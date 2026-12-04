@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Difficulty select and tabs options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 640px; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 40px; background-color: #121412; background-image: repeating-linear-gradient(0deg, rgba(233,230,220,0.025) 0 1px, transparent 1px 10px); color: #e9e6dc; font-family: Inter, system-ui, sans-serif">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 30px">Difficulty and tabs</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">One control picks the difficulty in the game and switches the leaderboard’s tables. Three choices only, so all three options can show them at once.</p>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px; border-top: 1px solid #2e342b">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 22px">A · Dropdown</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">Today’s pattern, restyled: a compact trigger opens a short list. Saves width beside New game; one more tap to change.</p>
+</div>
+<div style="display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #a3a796">Closed · focus</span>
+<button aria-haspopup="listbox" aria-expanded="false" style="height: 44px; width: 130px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #656b5f; border-radius: 4px; background: #1b1e1a; color: #e9e6dc; font: 500 14px Inter, sans-serif">Medium<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"></path></svg></button>
+<button aria-haspopup="listbox" aria-expanded="false" style="height: 44px; width: 130px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #656b5f; border-radius: 4px; background: #1b1e1a; color: #e9e6dc; font: 500 14px Inter, sans-serif; outline: 2px solid #8fb07a; outline-offset: 2px">Medium<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"></path></svg></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #a3a796">Open · hover on Hard</span>
+<div role="listbox" aria-label="Difficulty" style="width: 190px; padding: 4px; background: #1b1e1a; border: 1px solid #656b5f; border-radius: 6px; box-shadow: 0 14px 30px rgba(0,0,0,0.5)">
+<div role="option" aria-selected="false" style="height: 44px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; border-radius: 4px; font-size: 14px">Easy<span style="font-size: 12px; color: #a3a796">5 hints</span></div>
+<div role="option" aria-selected="true" style="height: 44px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; border-radius: 4px; font-size: 14px; color: #8fb07a; font-weight: 600"><span style="display: flex; gap: 6px; align-items: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12l5 5L20 7"></path></svg>Medium</span><span style="font-size: 12px; color: #a3a796; font-weight: 400">3 hints</span></div>
+<div role="option" aria-selected="false" style="height: 44px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; border-radius: 4px; background: #22271f; font-size: 14px">Hard<span style="font-size: 12px; color: #a3a796">1 hint</span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #a3a796">Leaderboard tabs</span>
+<div role="tablist" style="display: flex; border-bottom: 1px solid #2e342b">
+<button role="tab" aria-selected="false" style="height: 44px; padding: 0 14px; border: 0; background: transparent; color: #a3a796; font: 500 14px Inter, sans-serif">Easy</button>
+<button role="tab" aria-selected="true" style="height: 44px; padding: 0 14px; border: 0; background: transparent; color: #e9e6dc; font: 600 14px Inter, sans-serif; box-shadow: inset 0 -2px 0 #8fb07a">Medium</button>
+<button role="tab" aria-selected="false" style="height: 44px; padding: 0 14px; border: 0; background: transparent; color: #a3a796; font: 500 14px Inter, sans-serif">Hard</button>
+</div>
+</div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px; border-top: 1px solid #2e342b">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 22px">B · Segmented stones</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">All three always visible as one segmented bar; the chosen one is the moss slab. One tap. The leaderboard uses the same bar.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{seg}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 14px">
+<div role="radiogroup" aria-label="Difficulty" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 300px; padding: 3px; border: 1px solid #656b5f; border-radius: 6px; background: #1b1e1a; gap: 3px; opacity: {{s.opacity}}">
+<sc-for list="{{s.items}}" as="i" hint-placeholder-count="3">
+<button role="radio" aria-checked="{{i.on}}" style="height: 40px; border: 0; border-radius: 4px; background: {{i.bg}}; color: {{i.fg}}; font: {{i.font}}; outline: {{i.outline}}; outline-offset: 2px">{{i.label}}</button>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #a3a796">{{s.name}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px; border-top: 1px solid #2e342b">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 22px">C · Brushed tabs</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">Plain words; the chosen one gets a brushed moss stroke beneath it, the same hand as the board’s lines. Lightest on the page.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{brush}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 14px">
+<div role="radiogroup" aria-label="Difficulty" style="display: flex; gap: 6px; opacity: {{s.opacity}}">
+<sc-for list="{{s.items}}" as="i" hint-placeholder-count="3">
+<button role="radio" aria-checked="{{i.on}}" style="position: relative; height: 44px; padding: 0 12px; border: 0; border-radius: 4px; background: {{i.hoverBg}}; color: {{i.fgText}}; font: {{i.fontText}}; outline: {{i.outline}}; outline-offset: 2px">{{i.label}}<sc-if value="{{i.on}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 100 8" preserveAspectRatio="none" style="position: absolute; left: 8px; right: 8px; bottom: 4px; width: calc(100% - 16px); height: 6px"><path d="M2 5 C25 2 60 6 98 3" fill="none" stroke="#8fb07a" stroke-width="3.2" stroke-linecap="round"></path></svg></sc-if></button>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #a3a796">{{s.name}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #a3a796">In the game, changing difficulty mid-puzzle asks first ("Start a new hard game? This one will be lost.") — today it starts over without asking. Proposed for every option.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() {
+const labels = ['Easy', 'Medium', 'Hard'];
+const states = [['Rest', -1, false], ['Hover on Hard', 2, false], ['Keyboard focus on Hard', 2, true], ['Disabled (while posting)', -1, false]];
+const seg = states.map(([name, hover, focus], si) => ({
+name, opacity: si === 3 ? '0.4' : '1',
+items: labels.map((label, i) => {
+const on = i === 1;
+return { label, on: on ? 'true' : 'false', bg: on ? '#8fb07a' : (i === hover ? '#22271f' : 'transparent'), fg: on ? '#121412' : '#e9e6dc', font: on ? '600 14px Inter, sans-serif' : '500 14px Inter, sans-serif', outline: focus && i === 2 ? '2px solid #8fb07a' : '0' };
+})
+}));
+const brush = states.map(([name, hover, focus], si) => ({
+name, opacity: si === 3 ? '0.4' : '1',
+items: labels.map((label, i) => {
+const on = i === 1;
+return { label, on, hoverBg: i === hover ? '#22271f' : 'transparent', fgText: on ? '#e9e6dc' : '#a3a796', fontText: on ? '600 15px Inter, sans-serif' : '500 15px Inter, sans-serif', outline: focus && i === 2 ? '2px solid #8fb07a' : '0' };
+})
+}));
+return { seg, brush };
+}
+}
+</script>
+</body>
+</html>

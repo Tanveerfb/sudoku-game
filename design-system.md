@@ -15,14 +15,18 @@ Locked mockup: `docs/design/motif/` (README there).
 - **Signature elements:**
   - **Raked lines** — a very faint horizontal line every 10 px across the page ground. Ground
     only, never behind board digits or body text.
-  - **Ink-wash board** — the board sits on a soft radial wash of moss, framed by heavier box
-    lines and a deep, soft shadow (dark) or a light lift (light).
+  - **Ink-brush board** — thin cell lines; the 3×3 boxes and the board edge are hand-brushed
+    ink strokes in `brush`, one drawing that scales; the board sits on a soft radial wash of
+    moss with a deep, soft shadow (dark) or a light lift (light). The selected cell gets an
+    **ensō**, a moss circle drawn round the number.
+  - **Brush strokes** — the same hand marks the current tab and page, the title, list
+    separators and the nickname line.
   - **Serif digits** — Shippori Mincho for the title, clues (700) and the player's entries
     (500, moss). Everything else is Inter.
-  - **Ripples** — concentric rings, like a stone dropped in raked sand, for the solved moment
-    and for empty states. Static.
-  - **Moss, once** — the accent marks the player's own numbers, the selected cell, the primary
-    button and the hint. Nothing else is coloured.
+  - **Ripples** — concentric rings, like a stone dropped in raked sand, for the solved moment.
+    Empty states use the ensō instead. Static.
+  - **Moss, once** — the accent marks the player's own numbers, the selection, the current
+    tab or page, the primary button, the key counts and the hint. Nothing else is coloured.
 - **Off-limits:**
   - Texture behind text, and any motion in the ripples or raked lines (§MOTION; none is
     planned, so `prefers-reduced-motion` has nothing to stop).
@@ -46,7 +50,8 @@ Locked mockup: `docs/design/motif/` (README there).
 | `cell-selected` | selected cell (+ 2 px `moss` ring) | `#2b3524` | `#e0e8d3` |
 | `line` | thin cell lines, dividers | `#2e342b` | `#ddd6c6` |
 | `line-strong` | control outlines (buttons, inputs, keys) | `#656b5f` | `#8e897c` |
-| `box-line` | 3×3 boxes, board edge | `#6a7563` | `#6f6a5a` |
+| `box-line` | straight 3×3 lines where a brush stroke can't go | `#6a7563` | `#6f6a5a` |
+| `brush` | brushed strokes: board boxes and edge, title, list separators, nickname line | `#8b9683` | `#6f6a5a` |
 | `ink` | text | `#e9e6dc` | `#1f211c` |
 | `ink-muted` | secondary text, notes | `#a3a796` | `#5d5f52` |
 | `moss` | the one accent | `#8fb07a` | `#476638` |
@@ -98,8 +103,27 @@ boundaries 3:1.
 | on-moss on moss | 7.63 | 5.97 |
 | box-line on cell (boundary) | 3.52 | 5.18 |
 | line-strong on ground (boundary) | 3.37 | 3.01 |
+| brush on cell (boundary) | 5.50 | 5.18 |
+| brush on ground (boundary) | 5.98 | 4.66 |
 
-## Components
+## Component kit — locked 2026-12-04
 
-The registry is `components.md`. Every component there still has the stock shadcn look; the
-component round (§SHADCN) redesigns them in this motif, after the owner asks for it.
+Picked by the owner in three rounds; designs in `docs/design/components/` (its README links
+each canvas), reasons in `decisions.md`. Behaviour comes from shadcn / Base UI primitives;
+everything seen is drawn for this motif (§SHADCN).
+
+| Component | Design |
+| --- | --- |
+| **Board** (signature) | Ink brush: thin cell lines, brushed 3×3 boxes and edge, ensō on the selected cell, focus a dashed ink square, a moss dot on a hinted cell, wrong numbers wavy-underlined |
+| Number keys | Ink rule: no box; the serif digit over a short moss rule that shortens as that number is placed; notes mode shows the digit small and offset; all-placed struck through |
+| Buttons | Moss slab: flat `moss` with `on-moss` text for the one main action; outline (`line-strong`), text, icon-only and toggle in the same family; hint dashed moss |
+| Dialogs | Bottom sheet on a phone (grab handle, swipe down), centred panel on desktop; backdrop and Escape close, focus trapped and returned |
+| Toasts | Paper slip from under the header edge, a short brush stroke in the message's colour; the solve message in the serif; all kept in the Activity log |
+| Difficulty and tabs | Brushed tabs: plain words, the chosen one underlined with a brushed moss stroke; switching mid-game asks first in the sheet |
+| Nickname input | Brushed line: no box, a `brush` line that turns moss and thicker on focus; help and errors below with an icon |
+| Header | Brushed mark: no bar, raked ground beneath, the title with a brush stroke; icons on a phone, icons and words on desktop; current page brushed moss |
+| Lists | Brushed list: one line per entry, faint brushed separators, top three ranks in moss; name and time only on the leaderboard |
+| Empty, loading, error | Ensō for empty; placeholder rows with brush-stroke ends for loading (no spinner; the fade stops for reduced motion); error in words with Try again |
+
+The registry of what is *built* is `components.md`; until the build, everything there still
+has the stock look.

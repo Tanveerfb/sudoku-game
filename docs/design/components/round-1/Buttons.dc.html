@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Button options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 640px; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 40px; background-color: #121412; background-image: repeating-linear-gradient(0deg, rgba(233,230,220,0.025) 0 1px, transparent 1px 10px); color: #e9e6dc; font-family: Inter, system-ui, sans-serif">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 30px">Buttons</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">The main button in every state, then the rest of the family in the same option. All 44 px or taller.</p>
+</div>
+
+<sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column; gap: 16px; padding-top: 24px; border-top: 1px solid #2e342b">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 22px">{{o.title}}</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">{{o.blurb}}</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px">
+<sc-for list="{{o.states}}" as="b" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px">
+<button aria-disabled="{{b.disabled}}" style="height: 46px; padding: 0 18px 0 {{b.padLeft}}; display: flex; align-items: center; gap: 10px; border: {{b.border}}; border-bottom: {{b.borderBottom}}; border-radius: 4px; background: {{b.bg}}; color: {{b.fg}}; box-shadow: {{b.shadow}}; outline: {{b.outline}}; outline-offset: 3px; opacity: {{b.opacity}}; transform: {{b.transform}}; font: 600 15px Inter, sans-serif">
+<sc-if value="{{b.seal}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 3px; background: {{b.sealBg}}; color: #121412; display: flex; align-items: center; justify-content: center; font: 700 14px 'Shippori Mincho', serif">新</span></sc-if>
+<sc-if value="{{b.loading}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-9 9" opacity="0.9"></path></svg></sc-if>
+{{b.text}}
+</button>
+<span style="font-size: 12px; color: #a3a796">{{b.name}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 12px; color: #a3a796">The rest of the family</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<button style="height: 44px; padding: 0 16px; border: 1px solid #656b5f; border-radius: 4px; background: transparent; color: #e9e6dc; font: 500 14px Inter, sans-serif">Rules</button>
+<button style="height: 44px; padding: 0 12px; border: 0; background: transparent; color: #e9e6dc; font: 500 14px Inter, sans-serif; text-decoration: underline; text-decoration-color: #656b5f; text-underline-offset: 6px">Skip</button>
+<button aria-pressed="false" style="height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border: 1px solid #656b5f; border-radius: 4px; background: transparent; color: #e9e6dc; font: 500 14px Inter, sans-serif"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>Notes</button>
+<button aria-pressed="true" style="{{o.toggleOn}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>Notes on</button>
+<button aria-label="Switch to light mode" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid #656b5f; border-radius: {{o.iconRadius}}; background: transparent; color: #e9e6dc"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
+<button style="height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border: 1px dashed #8fb07a; border-radius: 4px; background: transparent; color: #8fb07a; font: 500 14px Inter, sans-serif"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"></path></svg>Hint · 3 left</button>
+</div>
+<p style="margin: 0; font-size: 12px; color: #a3a796">Outline · text · toggle off and on · icon only · hint</p>
+</div>
+<div style="display: flex; gap: 10px; align-items: center; padding: 14px; background: #f1eee6; border-radius: 6px">
+<button style="{{o.lightPrimary}}"><sc-if value="{{o.lightSeal}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 3px; background: #476638; color: #f7f5ee; display: flex; align-items: center; justify-content: center; font: 700 14px 'Shippori Mincho', serif">新</span></sc-if>New game</button>
+<button style="height: 44px; padding: 0 16px; border: 1px solid #8e897c; border-radius: 4px; background: transparent; color: #1f211c; font: 500 14px Inter, sans-serif">Rules</button>
+<span style="font-size: 12px; color: #5d5f52">Light</span>
+</div>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":1800}}'>
+class Component extends DCLogic {
+renderVals() {
+const moss = '#8fb07a', on = '#121412', ink = '#e9e6dc', surface = '#1b1e1a', strong = '#656b5f', peer = '#22271f';
+const base = (opt) => opt === 'A'
+? { bg: moss, fg: on, border: '0', borderBottom: '0', shadow: 'none', seal: false, padLeft: '18px', sealBg: moss }
+: opt === 'B'
+? { bg: surface, fg: ink, border: '1px solid ' + strong, borderBottom: '3px solid ' + moss, shadow: 'none', seal: false, padLeft: '18px', sealBg: moss }
+: { bg: 'transparent', fg: ink, border: '1px solid ' + strong, borderBottom: '1px solid ' + strong, shadow: 'none', seal: true, padLeft: '8px', sealBg: moss };
+const variants = (opt) => {
+const b = { ...base(opt), outline: '0', opacity: '1', transform: 'none', loading: false, disabled: 'false', text: 'New game' };
+const hover = opt === 'A' ? { bg: '#9dbd88' } : { bg: peer };
+const press = opt === 'A' ? { bg: '#7d9c69', transform: 'translateY(1px)' } : opt === 'B' ? { bg: peer, borderBottom: '1px solid ' + moss, transform: 'translateY(2px)' } : { bg: peer, transform: 'translateY(1px)', sealBg: '#7d9c69' };
+return [
+['Rest', {}], ['Hover', hover], ['Pressed', press],
+['Keyboard focus', { outline: '2px solid ' + (opt === 'A' ? ink : moss) }],
+['Loading', { loading: true, seal: false, padLeft: '16px', text: 'Posting…', opacity: '0.85' }],
+['Disabled', { opacity: '0.4', disabled: 'true' }]
+].map(([name, over]) => ({ ...b, ...over, name }));
+};
+const toggleOn = {
+A: 'height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 4px; background: #8fb07a; color: #121412; font: 600 14px Inter, sans-serif',
+B: 'height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border: 1px solid #656b5f; border-bottom: 3px solid #8fb07a; border-radius: 4px; background: #2b3524; color: #e9e6dc; font: 600 14px Inter, sans-serif',
+C: 'height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 8px; border: 1px solid #8fb07a; border-radius: 4px; background: #2b3524; color: #8fb07a; font: 600 14px Inter, sans-serif'
+};
+const lightPrimary = {
+A: 'height: 44px; padding: 0 18px; border: 0; border-radius: 4px; background: #476638; color: #f7f5ee; font: 600 15px Inter, sans-serif',
+B: 'height: 46px; padding: 0 18px; border: 1px solid #8e897c; border-bottom: 3px solid #476638; border-radius: 4px; background: #faf8f2; color: #1f211c; font: 600 15px Inter, sans-serif',
+C: 'height: 44px; padding: 0 18px 0 8px; display: flex; align-items: center; gap: 10px; border: 1px solid #8e897c; border-radius: 4px; background: transparent; color: #1f211c; font: 600 15px Inter, sans-serif'
+};
+const mk = (opt, title, blurb) => ({ title, blurb, states: variants(opt), toggleOn: toggleOn[opt], lightPrimary: lightPrimary[opt], lightSeal: opt === 'C', iconRadius: opt === 'B' ? '22px' : '4px' });
+return { options: [
+mk('A', 'A · Moss slab', 'Flat moss with ink text. The one filled thing on the screen, so the main action is never in doubt.'),
+mk('B', 'B · Stone step', 'A stone-coloured button standing on a moss edge, like a step in the garden. Pressing it pushes the step down.'),
+mk('C', 'C · Seal', 'An outline button carrying a small moss seal stamp, like a hanko. The seal’s character changes per action (新 for new); the label says what it does.')
+] };
+}
+}
+</script>
+</body>
+</html>

@@ -4,7 +4,9 @@ The registry of interface pieces (`rules/ui.md` §COMPONENTS). **An index, not a
 truth:** check it against the filesystem before building anything, and add what you build in
 the same commit. Verified against `src/` on 2026-12-04.
 
-No motif yet, so every piece below still has the stock look (`conventions.md`, queued).
+Every piece below still has the stock look. The **designed kit is locked** (2026-12-04,
+`design-system.md` → *Component kit*, designs in `docs/design/components/`): building it
+replaces these looks one by one, and each row here is updated when its piece is built.
 
 ## Shared — `src/components/`
 

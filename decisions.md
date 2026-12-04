@@ -146,6 +146,67 @@ the 3:1 a control boundary needs. The nearest passing shades of the same hue, `#
 and `#8e897c` light, replace `#424a3e` and `#bdb6a5`, on the owner's yes. Offered instead:
 keep the faint outlines and give every outline-only control a surface fill.
 
-Geist (sans) was dropped for Inter, the mockup's body font. Geist Mono stays for the timer and
+Geist (sans) was dropped for Inter, the mockup's body font.
+
+## 2026-12-04 — Component round 1: Ink brush board, Ink rule keys, Moss slab buttons
+
+**Picked by the owner from three options each** (canvas
+https://claude.ai/artifact/4DdRkyftfnLAEJdnf5mxaK, every state shown, dark with a light strip):
+
+- **Board — C · Ink brush** (signature component): thin cell lines; the 3×3 boxes and the
+  board edge are hand-brushed ink strokes, one drawing; the selected cell gets an ensō, a moss
+  circle round the number. Lost: A · Raked frame (the locked mockup's flush grid), B ·
+  Stepping stones (rounded cells, gravel gaps).
+- **Number keys — C · Ink rule**: no box; the digit over a short moss rule that shortens as
+  that number is placed. Lost: A · Slab (outlined, "5 left" in words), B · Pebble (count as
+  dots).
+- **Buttons — A · Moss slab**: flat moss with ink text, the one filled thing on screen. Lost:
+  B · Stone step (moss edge), C · Seal (outline with a hanko-style stamp).
+
+Rounds 2 (dialogs, sheet, toasts, select, tabs, inputs) and 3 (header, cards, table, empty
+states, skeletons) follow.
+
+## 2026-12-04 — Component round 2: sheet, paper slip, brushed tabs, brushed line
+
+**Picked by the owner** (canvas https://claude.ai/artifact/G3CZwwZJZw7bGKvnkZXAXR):
+
+- **Dialogs — B · Bottom sheet**: on a phone every dialog rises from the bottom with a grab
+  handle (swipe down closes); on desktop a centred panel. Lost: A · Paper panel, C · Hanging
+  scroll (brushed rods).
+- **Toasts — B · Paper slip**: slides out from under the header edge, square-cornered, with a
+  short brush stroke in the message's colour; the solve message in the serif. Lost: A · Top
+  card, C · Whisper line (no overlay).
+- **Difficulty picker and leaderboard tabs — C · Brushed tabs**: plain words, the chosen one
+  underlined with a brushed moss stroke. Lost: A · Dropdown (today's pattern), B · Segmented
+  stones.
+- **Nickname input — B · Brushed line**: no box; a brushed ink line that turns moss and
+  thicker on focus. Lost: A · Outlined, C · Stone field.
+
+**Behaviour change, owner's yes:** switching difficulty or starting a new game mid-puzzle now
+asks first in the sheet ("Start a new hard game? This one will be lost."), but only when the
+game has at least one move; a fresh or finished game switches at once. Offered: keep
+switching instantly, as before.
+
+## 2026-12-04 — Component round 3: brushed mark, brushed list, ensō; the kit is locked
+
+**Picked by the owner** (canvas https://claude.ai/artifact/FiZHLVdKSCuujW31kKnZ52):
+
+- **Header — B · Brushed mark**: no bar or line, the raked ground runs under it; the title
+  carries a brush stroke; on a phone Activity and Leaderboard are icons (labelled for screen
+  readers, with tooltips), with their words on desktop; the current page gets the brushed
+  moss stroke. Lost: A · Plain bar (recommended), C · Menu sheet.
+- **Lists — B · Brushed list**: the leaderboard, activity log and best card as one line per
+  entry with faint brushed separators, top three ranks in moss; **name and time only**, no
+  mistakes or hints in the leaderboard list. Lost: A · Ruled table, C · Two-line rows
+  (recommended, which kept every number).
+- **Empty, loading, error — B · Ensō**: a brushed moss circle open at the top, the board's
+  selection mark; placeholder rows with brush-stroke ends; loading never spins. Lost: A ·
+  Ripples (from the locked mockup), C · Raked stones.
+
+**The kit is complete.** Locked designs: `docs/design/components/` (README lists every pick).
+One token added for it: `brush` (`#8b9683` dark, `#6f6a5a` light) for the brushed strokes —
+5.50:1 on a dark cell, 5.18:1 on a light one, above the 3:1 a boundary needs.
+
+The ripples stay for the solved moment (locked mockup); empty states use the ensō. Geist Mono stays for the timer and
 rules table until the component round. The unused shadcn sidebar and chart variables were
 removed.

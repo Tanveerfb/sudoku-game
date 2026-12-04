@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Empty and loading options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 640px; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 40px; background-color: #121412; background-image: repeating-linear-gradient(0deg, rgba(233,230,220,0.025) 0 1px, transparent 1px 10px); color: #e9e6dc; font-family: Inter, system-ui, sans-serif">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 30px">Empty, loading and error</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">For the leaderboard: nobody has posted a hard time yet; the list is loading; it couldn’t load. Loading never spins: placeholder rows in the list’s own shape, with a slow fade that stops for reduced motion.</p>
+</div>
+
+<sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column; gap: 16px; padding-top: 24px; border-top: 1px solid #2e342b">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 22px">{{o.title}}</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">{{o.blurb}}</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 12px; border: 1px dashed #2e342b; border-radius: 6px; text-align: center">
+<div aria-hidden="true" style="width: 84px; height: 84px; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{o.ripples}}" hint-placeholder-val="{{ false }}"><div style="width: 80px; height: 80px; border-radius: 50%; background: repeating-radial-gradient(circle at 50% 50%, transparent 0 7px, rgba(143,176,122,0.28) 7px 8px); display: flex; align-items: center; justify-content: center"><div style="width: 8px; height: 8px; border-radius: 50%; background: #a3a796"></div></div></sc-if>
+<sc-if value="{{o.enso}}" hint-placeholder-val="{{ false }}"><svg width="80" height="80" viewBox="0 0 100 100"><path d="M78 30 C70 14 48 8 32 16 C14 26 10 52 20 68 C30 86 58 92 74 80 C86 71 90 56 86 44" fill="none" stroke="#8fb07a" stroke-width="7" stroke-linecap="round"></path></svg></sc-if>
+<sc-if value="{{o.stones}}" hint-placeholder-val="{{ false }}"><svg width="84" height="70" viewBox="0 0 120 100"><path d="M6 70 H114 M6 78 H114 M6 86 H114 M6 94 H114" stroke="#2e342b" stroke-width="2"></path><ellipse cx="38" cy="62" rx="20" ry="12" fill="#656b5f"></ellipse><ellipse cx="76" cy="58" rx="14" ry="9" fill="#4d5348"></ellipse><ellipse cx="96" cy="66" rx="8" ry="5" fill="#8fb07a"></ellipse></svg></sc-if>
+</div>
+<p style="margin: 0; font-size: 14px; font-weight: 500">No hard times yet</p>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: #a3a796">Be the first: solve a hard puzzle and post your time.</p>
+<a href="#" style="height: 44px; padding: 0 14px; display: flex; align-items: center; border-radius: 4px; background: #8fb07a; color: #121412; font-size: 13px; font-weight: 600; text-decoration: none">Play hard</a>
+<span style="font-size: 11px; color: #a3a796">Empty</span>
+</div>
+
+<div aria-busy="true" aria-label="Loading the leaderboard" style="display: flex; flex-direction: column; gap: 10px; padding: 16px 12px; border: 1px dashed #2e342b; border-radius: 6px">
+<sc-for list="{{o.skel}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 8px; opacity: {{s.opacity}}">
+<span style="width: 14px; height: 14px; flex: none; border-radius: {{o.skelRankRadius}}; background: #22271f"></span>
+<span style="flex: 1; height: 12px; border-radius: {{o.skelRadius}}; background: #22271f; width: {{s.w}}"></span>
+<span style="width: 34px; height: 14px; flex: none; border-radius: {{o.skelRadius}}; background: #2c2c22"></span>
+</div>
+</sc-for>
+<span style="font-size: 11px; color: #a3a796; margin-top: auto; text-align: center">Loading</span>
+</div>
+
+<div role="alert" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 12px; border: 1px dashed #2e342b; border-radius: 6px; text-align: center">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e8957f" stroke-width="1.6" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01"></path><path d="M3 3l18 18"></path></svg>
+<p style="margin: 0; font-size: 14px; font-weight: 500">Couldn’t load the leaderboard</p>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: #a3a796">You seem to be offline. Your own best times are still below.</p>
+<button style="height: 44px; padding: 0 14px; border: 1px solid #656b5f; border-radius: 4px; background: transparent; color: #e9e6dc; font: 500 13px Inter, sans-serif">Try again</button>
+<span style="font-size: 11px; color: #a3a796">Error</span>
+</div>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #a3a796">{{o.note}}</p>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":1750}}'>
+class Component extends DCLogic {
+renderVals() {
+const skel = [['100%', '1'], ['80%', '0.85'], ['92%', '0.7'], ['70%', '0.55'], ['86%', '0.4']].map(([w, opacity]) => ({ w, opacity }));
+return { options: [
+{ title: 'A · Ripples', blurb: 'The locked mockup’s concentric rings, as if a stone had just dropped into raked sand. Placeholder rows are plain bars.', note: 'Already approved in the motif; quiet and abstract.', ripples: true, enso: false, stones: false, skel, skelRadius: '3px', skelRankRadius: '50%' },
+{ title: 'B · Ensō', blurb: 'One brushed moss circle, open at the top, like the selected cell on the board. Placeholder rows have rounded ends like brush strokes.', note: 'Ties empty states to the board’s selection mark; the circle is one drawing.', ripples: false, enso: true, stones: false, skel, skelRadius: '7px', skelRankRadius: '50%' },
+{ title: 'C · Raked stones', blurb: 'A tiny garden: two stones and a moss pebble on raked lines. Placeholder rows have stone-shaped ranks.', note: 'Most illustrative; still three shapes and four lines.', ripples: false, enso: false, stones: true, skel, skelRadius: '3px', skelRankRadius: '45% 55% 50% 50%' }
+] };
+}
+}
+</script>
+</body>
+</html>

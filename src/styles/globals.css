@@ -21,6 +21,7 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-box-line: var(--box-line);
+  --color-brush: var(--brush);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-moss: var(--moss);
@@ -84,6 +85,7 @@
   --line: #ddd6c6;
   --line-strong: #8e897c;
   --box-line: #6f6a5a;
+  --brush: #6f6a5a;
   --ink: #1f211c;
   --ink-muted: #5d5f52;
   --moss: #476638;
@@ -123,6 +125,7 @@
   --line: #2e342b;
   --line-strong: #656b5f;
   --box-line: #6a7563;
+  --brush: #8b9683;
   --ink: #e9e6dc;
   --ink-muted: #a3a796;
   --moss: #8fb07a;

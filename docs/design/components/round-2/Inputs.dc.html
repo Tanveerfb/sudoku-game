@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nickname input options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 640px; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 40px; background-color: #121412; background-image: repeating-linear-gradient(0deg, rgba(233,230,220,0.025) 0 1px, transparent 1px 10px); color: #e9e6dc; font-family: Inter, system-ui, sans-serif">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 30px">Nickname input</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">The game’s only text field. Label above, help below, a count when you near the limit, and errors in words with an icon, never colour alone.</p>
+</div>
+
+<sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px; border-top: 1px solid #2e342b">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 22px">{{o.title}}</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">{{o.blurb}}</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px">
+<sc-for list="{{o.fields}}" as="f" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 6px; opacity: {{f.opacity}}">
+<span style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #a3a796">{{f.name}}</span>
+<label style="font-size: 13px; font-weight: 500">Nickname for the leaderboard</label>
+<div style="position: relative">
+<input value="{{f.value}}" aria-invalid="{{f.invalid}}" style="width: 100%; height: 46px; box-sizing: border-box; padding: {{o.inputPad}}; border: {{f.border}}; border-bottom: {{f.borderBottom}}; border-radius: {{o.radius}}; background: {{o.bg}}; color: #e9e6dc; font: 400 16px Inter, sans-serif; box-shadow: {{f.shadow}}; outline: 0">
+<sc-if value="{{o.brushed}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 200 6" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: -2px; width: 100%; height: 6px"><path d="M1 3 C50 4 140 2 199 3.5" fill="none" stroke="{{f.lineColor}}" stroke-width="{{f.lineW}}" stroke-linecap="round"></path></svg></sc-if>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 1.4; color: {{f.helpColor}}">
+<span style="display: flex; gap: 6px; align-items: flex-start"><sc-if value="{{f.isError}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg></sc-if>{{f.help}}</span>
+<span style="flex: none; color: #a3a796">{{f.count}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":1800}}'>
+class Component extends DCLogic {
+renderVals() {
+const moss = '#8fb07a', strong = '#656b5f', wrong = '#e8957f', muted = '#a3a796';
+const fields = (opt) => {
+const box = opt === 'A';
+const under = opt === 'B';
+const st = (name, value, kind) => {
+const focus = kind === 'focus', err = kind === 'error', dis = kind === 'disabled';
+const color = err ? wrong : focus ? moss : strong;
+return {
+name, value, opacity: dis ? '0.45' : '1', invalid: err ? 'true' : 'false', isError: err,
+border: box ? (focus || err ? '2px solid ' + color : '1px solid ' + strong) : '0',
+borderBottom: box ? (focus || err ? '2px solid ' + color : '1px solid ' + strong) : (under ? '0' : (focus || err ? '2px solid ' + color : '2px solid ' + strong)),
+shadow: box && focus ? '0 0 0 3px rgba(143,176,122,0.18)' : 'none',
+lineColor: color, lineW: focus || err ? '3.2' : '2',
+help: err ? 'Use 2 to 20 letters, numbers or spaces.' : dis ? 'Posting your time…' : 'Shown next to your time.',
+helpColor: err ? wrong : muted,
+count: kind === 'long' ? '18 / 20' : ''
+};
+};
+return [st('Empty', '', 'rest'), st('Focused', 'quiet', 'focus'), st('Filled', 'quietfox', 'rest'), st('Near the limit', 'the quiet fox of ink', 'long'), st('Error', 'q', 'error'), st('Disabled', 'quietfox', 'disabled')];
+};
+return { options: [
+{ title: 'A · Outlined', blurb: 'A box with a firm outline; focus thickens it to moss with a soft halo. The clearest “type here”.', inputPad: '0 12px', radius: '4px', bg: '#121412', brushed: false, fields: fields('A') },
+{ title: 'B · Brushed line', blurb: 'No box: you write on a brushed ink line, which turns moss and thicker when focused. Matches the board’s strokes.', inputPad: '0 2px', radius: '0', bg: 'transparent', brushed: true, fields: fields('B') },
+{ title: 'C · Stone field', blurb: 'A filled stone-coloured field with a firm bottom edge; focus turns the edge moss.', inputPad: '0 12px', radius: '4px 4px 0 0', bg: '#1b1e1a', brushed: false, fields: fields('C') }
+] };
+}
+}
+</script>
+</body>
+</html>

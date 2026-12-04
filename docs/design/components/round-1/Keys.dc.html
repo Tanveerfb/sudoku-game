@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Number key options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 640px; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 40px; background-color: #121412; background-image: repeating-linear-gradient(0deg, rgba(233,230,220,0.025) 0 1px, transparent 1px 10px); color: #e9e6dc; font-family: Inter, system-ui, sans-serif">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 30px">Number keys</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">Every state, then a phone row and the desktop 3×3 pad. The count shows how many of that number are still to place.</p>
+</div>
+
+<sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column; gap: 16px; padding-top: 24px; border-top: 1px solid #2e342b">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 22px">{{o.title}}</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #a3a796">{{o.blurb}}</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 10px">
+<sc-for list="{{o.states}}" as="k" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<button aria-label="{{k.label}}" style="position: relative; width: 64px; height: 64px; padding: 0; display: flex; flex-direction: column; align-items: {{k.align}}; justify-content: center; gap: 4px; border: {{k.border}}; border-radius: {{k.radius}}; background: {{k.bg}}; color: {{k.fg}}; box-shadow: {{k.shadow}}; outline: {{k.outline}}; outline-offset: 2px; opacity: {{k.opacity}}; transform: {{k.transform}}; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: {{k.size}}">
+<span style="padding-left: {{k.indent}}; line-height: 1; text-decoration: {{k.td}}">{{k.n}}</span>
+<sc-if value="{{k.showText}}" hint-placeholder-val="{{ true }}"><span style="font: 500 10px Inter, sans-serif; color: {{k.countColor}}">{{k.count}}</span></sc-if>
+<sc-if value="{{k.showDots}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="display: flex; gap: 2px"><sc-for list="{{k.dots}}" as="d" hint-placeholder-count="5"><span style="width: 3px; height: 3px; border-radius: 50%; background: {{d}}"></span></sc-for></span></sc-if>
+<sc-if value="{{k.showBar}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 32px; height: 3px; border-radius: 2px; background: #2e342b; overflow: hidden; display: flex"><span style="width: {{k.barW}}; background: #8fb07a"></span></span></sc-if>
+</button>
+<span style="font-size: 12px; color: #a3a796; text-align: center">{{k.name}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 12px; color: #a3a796">Phone row, 390 px</p>
+<div style="width: 358px; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px">
+<sc-for list="{{o.row}}" as="k" hint-placeholder-count="9">
+<button aria-label="{{k.label}}" style="height: 52px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: {{k.border}}; border-radius: {{k.radiusSm}}; background: {{k.bg}}; color: {{k.fg}}; opacity: {{k.opacity}}; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 20px">
+<span style="line-height: 1">{{k.n}}</span>
+<sc-if value="{{k.showText}}" hint-placeholder-val="{{ true }}"><span style="font: 500 9px Inter, sans-serif; color: #a3a796">{{k.short}}</span></sc-if>
+<sc-if value="{{k.showDots}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="display: flex; gap: 1.5px"><sc-for list="{{k.dots}}" as="d" hint-placeholder-count="5"><span style="width: 2.5px; height: 2.5px; border-radius: 50%; background: {{d}}"></span></sc-for></span></sc-if>
+<sc-if value="{{k.showBar}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 22px; height: 2px; border-radius: 1px; background: #2e342b; overflow: hidden; display: flex"><span style="width: {{k.barW}}; background: #8fb07a"></span></span></sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 12px; color: #a3a796">Desktop pad, 3×3</p>
+<div style="width: 228px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{o.row}}" as="k" hint-placeholder-count="9">
+<button aria-label="{{k.label}}" style="height: 64px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: {{k.border}}; border-radius: {{k.radius}}; background: {{k.bg}}; color: {{k.fg}}; opacity: {{k.opacity}}; font-family: 'Shippori Mincho', serif; font-weight: 600; font-size: 24px">
+<span style="line-height: 1">{{k.n}}</span>
+<sc-if value="{{k.showText}}" hint-placeholder-val="{{ true }}"><span style="font: 500 10px Inter, sans-serif; color: #a3a796">{{k.count}}</span></sc-if>
+<sc-if value="{{k.showDots}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="display: flex; gap: 2px"><sc-for list="{{k.dots}}" as="d" hint-placeholder-count="5"><span style="width: 3px; height: 3px; border-radius: 50%; background: {{d}}"></span></sc-for></span></sc-if>
+<sc-if value="{{k.showBar}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 30px; height: 3px; border-radius: 2px; background: #2e342b; overflow: hidden; display: flex"><span style="width: {{k.barW}}; background: #8fb07a"></span></span></sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":2200}}'>
+class Component extends DCLogic {
+renderVals() {
+const C = { surface: '#1b1e1a', peer: '#22271f', sel: '#2b3524', strong: '#656b5f', ink: '#e9e6dc', muted: '#a3a796', moss: '#8fb07a' };
+const counter = (opt, left) => {
+const dots = Array.from({ length: 9 }, (_, i) => (i < left ? C.moss : '#2e342b'));
+return {
+count: left ? left + ' left' : 'done', short: left ? String(left) : '✓',
+showText: opt === 'A', showDots: opt === 'B', showBar: opt === 'C',
+dots, barW: Math.round((left / 9) * 100) + '%'
+};
+};
+const shape = (opt) => opt === 'A'
+? { border: '1px solid ' + C.strong, radius: '4px', radiusSm: '4px', bg: C.surface }
+: opt === 'B'
+? { border: '1px solid ' + C.strong, radius: '22px', radiusSm: '16px', bg: C.surface }
+: { border: '0', radius: '4px', radiusSm: '4px', bg: 'transparent' };
+const states = (opt) => {
+const s = shape(opt);
+const base = { ...s, fg: C.ink, shadow: 'none', outline: '0', opacity: '1', transform: 'none', size: '26px', indent: '0', align: 'center', td: 'none', countColor: C.muted };
+const list = [
+['Rest', {}, 5],
+['Hover', { bg: C.peer }, 5],
+['Pressed', { bg: C.sel, transform: 'translateY(1px)', shadow: opt === 'C' ? 'none' : 'inset 0 2px 0 rgba(0,0,0,0.35)' }, 5],
+['Keyboard focus', { outline: '2px solid ' + C.moss }, 5],
+['Notes mode', { size: '18px', align: 'flex-start', indent: '10px', fg: C.muted }, 5],
+['All placed', { fg: C.muted, td: 'line-through' }, 0],
+['Paused', { opacity: '0.4' }, 5]
+];
+return list.map(([name, over, left]) => ({ ...base, ...over, ...counter(opt, left), n: '7', name, label: '7, ' + (left ? left + ' left' : 'all placed') + (name === 'Paused' ? ', unavailable while paused' : '') }));
+};
+const lefts = [0, 5, 0, 4, 3, 6, 2, 4, 1, 2];
+const row = (opt) => [1,2,3,4,5,6,7,8,9].map((n) => ({ ...shape(opt), ...counter(opt, lefts[n]), n: String(n), fg: lefts[n] ? C.ink : C.muted, opacity: lefts[n] ? '1' : '0.55', label: n + ', ' + (lefts[n] ? lefts[n] + ' left' : 'all placed') }));
+const mk = (opt, title, blurb) => ({ title, blurb, states: states(opt), row: row(opt) });
+return { options: [
+mk('A', 'A · Slab', 'A square key with a firm outline; the count in words underneath. Plainest to read.'),
+mk('B', 'B · Pebble', 'A rounded pebble; the count as moss dots, one per number left (the screen reader still hears "5 left").'),
+mk('C', 'C · Ink rule', 'No box: the digit over a short moss rule that shortens as you place that number. Lightest on the page.')
+] };
+}
+}
+</script>
+</body>
+</html>
